@@ -22,7 +22,6 @@ CREATE TABLE "usuario" (
     "genero" BOOLEAN NOT NULL DEFAULT true,
     "f_n" DATETIME NOT NULL,
     "f_ingreso" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "f_egreso" DATETIME,
     "profesion" TEXT DEFAULT '',
     "resolucion" TEXT NOT NULL,
     "correo" TEXT NOT NULL,

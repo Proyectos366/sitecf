@@ -56,7 +56,7 @@ export default function InputClave({
       nombre={nombre ? nombre : "Clave"}
     >
       <Div
-        className={`${indice === "clave2" ? "flex gap-4" : "flex flex-col gap-[1px]"} relative`}
+        className={`${indice === "clave2" ? "flex gap-4" : "flex flex-col gap-0.5"} relative`}
       >
         <Div className={`${indice === "clave2" ? "w-[80%]" : ""} relative`}>
           <Input

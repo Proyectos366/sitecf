@@ -59,14 +59,15 @@ export default function SelectOpcion({
     <div className="w-full relative overflow-visible" ref={selectRef}>
       <label className="block">
         <span
-          className={`text-gray-700 ${
-            letraOpcion === 1 ? "text-sm  uppercase" : ""
+          className={`text-[#364153] ${
+            !letraOpcion ? "text-sm text-[13px]" : "uppercase"
           } font-medium `}
         >
           {nombre}:
         </span>
+
         <div
-          className={` uppercase text-gray-600 flex justify-between items-center w-full py-2 px-4 
+          className={` uppercase text-[#4a5565] text-sm text-[13px] flex justify-between items-center w-full py-2 px-4 
           rounded-md shadow-sm transition-all cursor-pointer focus:outline-none hover:border-[#082158]
           ${
             seleccionado === "Seleccione"
@@ -81,6 +82,7 @@ export default function SelectOpcion({
           >
             {seleccionado}
           </span>
+          
           <span
             className={`transform pointer-events-none flex items-center ${
               abierto ? "opacity-60" : "opacity-90"
@@ -93,7 +95,7 @@ export default function SelectOpcion({
 
       {abierto && (
         <div
-          className={`overflow-y-auto max-h-[300px] no-scrollbar ${
+          className={`overflow-y-auto max-h-75 no-scrollbar ${
             !indice ? "absolute" : "relative"
           } left-0 top-full border border-[#082158] w-full mt-1 py-2 bg-white rounded-lg shadow-md z-50`}
         >
@@ -125,7 +127,7 @@ export default function SelectOpcion({
                   .map((opc, index) => (
                     <li
                       key={opc.id}
-                      className={`uppercase p-2 bg-gray-100 hover:bg-gray-300 cursor-pointer transition duration-150 rounded-md mt-2 ${
+                      className={`text-sm text-[13px] uppercase p-2 bg-gray-100 hover:bg-gray-300 cursor-pointer transition duration-150 rounded-md mt-2 ${
                         index === opciones.length - 1 ? "mb-2" : "mb-2"
                       }`}
                       onClick={() => {

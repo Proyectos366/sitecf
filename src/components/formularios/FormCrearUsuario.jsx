@@ -12,6 +12,10 @@ import InputNombre from "@/components/inputs/InputNombre";
 import InputCorreo from "@/components/inputs/InputCorreo";
 import InputClave from "@/components/inputs/InputClave";
 import InputCheckBox from "@/components/inputs/InputCheckBox";
+import InputTelefono from "@/components/inputs/InputTelefono";
+import InputFecha from "@/components/inputs/InputFecha";
+import InputDescripcion from "@/components/inputs/InputDescripcion";
+import InputResolucion from "@/components/inputs/InputResolucion";
 import Div from "@/components/padres/Div";
 import Span from "@/components/padres/Span";
 import MostrarMsj from "@/components/MostrarMensaje";
@@ -27,9 +31,6 @@ import { toggleAutorizar } from "@/components/dashboard/usuarios/funciones/toggl
 import { abrirModal, cerrarModal } from "@/store/features/modal/slicesModal";
 import { resetForm } from "@/store/features/formularios/formSlices";
 import { cambiarSeleccionGenero } from "@/utils/dashboard/cambiarSeleccionGenero";
-import InputTelefono from "../inputs/InputTelefono";
-import InputFecha from "../inputs/InputFecha";
-import InputDescripcion from "../inputs/InputDescripcion";
 
 export default function FormCrearUsuario({
   acciones,
@@ -322,14 +323,12 @@ export default function FormCrearUsuario({
             setValidarNombre={setValidarSector}
             placeholder={"Ejemplo: la coromoto, la caridad, etc..."}
           />
-          <InputNombre
-            indice="nombre"
-            nombre={"Resolución"}
+
+          <InputResolucion
             value={resolucion}
             setValue={setResolucion}
-            validarNombre={validarResolucion}
-            setValidarNombre={setValidarResolucion}
-            placeholder={"Ejemplo: 000-000"}
+            validarResolucion={validarResolucion}
+            setValidarResolucion={setValidarResolucion}
           />
         </AgruparCamposForm>
 
@@ -360,7 +359,7 @@ export default function FormCrearUsuario({
             rows={6}
             max={500}
             autoComplete="off"
-            placeholder={"Ingresa tu dirección con todos los detalles..."}
+            placeholder={"Ingresa tu dirección completa..."}
           />
         </AgruparCamposForm>
 

@@ -66,7 +66,7 @@ async function main() {
         f_n: new Date("1990-01-01T00:00:00.000Z"),
         f_ingreso: new Date("2025-02-03T08:00:00.000Z"),
         profesion: "ingeniero en informatica",
-        resolucion: "resolucion de prueba",
+        resolucion: "001-023",
         correo: "caslerojperazab@gmail.com",
         token: "6w2r5ks4rb1gd4r1",
         validado: true,
@@ -83,7 +83,7 @@ async function main() {
         f_n: new Date("1990-01-02T00:00:00.000Z"),
         f_ingreso: new Date("2024-02-03T08:00:00.000Z"),
         profesion: "tecnico informatica",
-        resolucion: "resolucion 1",
+        resolucion: "002-024",
         correo: "jhorjan2013@gmail.com",
         token: "cs9vot27ih0vm4tb",
         validado: true,
@@ -103,7 +103,7 @@ async function main() {
         f_n: new Date("1991-01-08T00:00:00.000Z"),
         f_ingreso: new Date("2024-02-03T08:00:00.000Z"),
         profesion: "tecnico informatica",
-        resolucion: "resolucion 2",
+        resolucion: "001-025",
         correo: "carlosjperazab@gmail.com",
         token: "7x3s6lt5sc2he5s2",
         validado: true,
@@ -617,6 +617,31 @@ async function main() {
   // Asignar el usuario a las entidades correspondientes
   await prisma.usuario.update({
     where: { id: 2 },
+    data: {
+      id_usuario: 1,
+      MiembrosPaises: {
+        connect: [{ id: 1 }],
+      },
+      MiembrosEstados: {
+        connect: [{ id: 4 }],
+      },
+      MiembrosMunicipios: {
+        connect: [{ id: 16 }],
+      },
+      MiembrosParroquias: {
+        connect: [{ id: 5 }],
+      },
+      MiembrosInstitucion: {
+        connect: [{ id: 1 }],
+      },
+      MiembrosDepartamentos: {
+        connect: [{ id: 3 }],
+      },
+    },
+  });
+
+  await prisma.usuario.update({
+    where: { id: 3 },
     data: {
       id_usuario: 1,
       MiembrosPaises: {

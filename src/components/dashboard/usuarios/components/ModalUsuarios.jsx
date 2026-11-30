@@ -20,10 +20,13 @@ import { fetchTodasInstituciones } from "@/store/features/instituciones/thunks/t
 
 import { cambiarDepartamentoUsuario } from "@/store/features/usuarios/thunks/cambiarDepartamentoUsuario";
 import { cambiarRolUsuario } from "@/store/features/usuarios/thunks/cambiarRolUsuario";
-import { crearUsuario } from "@/store/features/usuarios/thunks/crearUsuario";
 import { abrirModal, cerrarModal } from "@/store/features/modal/slicesModal";
 import { asignarDepartamentoUsuario } from "@/store/features/usuarios/thunks/asignarDepartamentoUsuario";
 import { fetchTodosDepartamentosInstitucion } from "@/store/features/departamentos/thunks/todosDepartamentosInstitucion";
+
+import handleCrearUsuario from "../funciones/handleCrearUsuario";
+import titulosPorAccion from "../constants/tituloPorAccion";
+import { cambiarSeleccionInstitucion } from "../funciones/cambiarSeleccionInstitucion";
 
 export default function ModalUsuarios({
   acciones,
@@ -31,6 +34,7 @@ export default function ModalUsuarios({
   validaciones,
 }) {
   const dispatch = useDispatch();
+
   const mostrarConfirmar = useSelector(
     (state) => state.modal.modales.confirmar,
   );
@@ -42,6 +46,7 @@ export default function ModalUsuarios({
   const { usuarioActivo } = useSelector((state) => state.auth);
   const { roles } = useSelector((state) => state.roles);
   const { departamentos } = useSelector((state) => state.departamentos);
+  const { instituciones } = useSelector((state) => state.instituciones);
 
   useEffect(() => {
     dispatch(fetchRoles());
@@ -88,44 +93,10 @@ export default function ModalUsuarios({
     autorizar,
   } = datosUsuario;
 
-  const {
-    validarCedula,
-    setValidarCedula,
-    validarNombre,
-    setValidarNombre,
-    validarApellido,
-    setValidarApellido,
-    validarCorreo,
-    setValidarCorreo,
-    validarClave,
-    setValidarClave,
-  } = validaciones;
-
-  const handleCrearUsuario = async () => {
-    try {
-      const nuevoUsuario = {
-        cedula: cedula,
-        nombre: nombre,
-        apellido: apellido,
-        correo: correo,
-        claveUno: claveUno,
-        claveDos: claveDos,
-        id_rol: idRol,
-        autorizar: autorizar,
-        institucion: [{ id: idInstitucion }],
-        departamento: [{ id: idDepartamento }],
-      };
-      await dispatch(
-        crearUsuario({
-          nuevoUsuario: nuevoUsuario,
-          notify: notify,
-          cerrarModal: cerrarModal,
-          setAccion: setAccion,
-        }),
-      ).unwrap();
-    } catch (error) {
-      console.log(error);
-    }
+  const actions = {
+    notify: notify,
+    cerrarModal: cerrarModal,
+    setAccion: setAccion,
   };
 
   return (
@@ -157,7 +128,7 @@ export default function ModalUsuarios({
         </ModalDatosContenedor>
 
         <BotonesModal
-          aceptar={handleCrearUsuario}
+          aceptar={() => handleCrearUsuario(datosUsuario, actions)}
           cancelar={() => {
             dispatch(cerrarModal("confirmar"));
             dispatch(abrirModal("crear"));
@@ -184,15 +155,7 @@ export default function ModalUsuarios({
           dispatch(cerrarModal("editar"));
           setAccion("");
         }}
-        titulo={
-          accion === "cambiarDepartamento"
-            ? "¿Cambiar departamento?"
-            : accion === "asignarDepartamento"
-              ? "¿Asignar departamento?"
-              : accion === "cambiarRol"
-                ? "¿Cambiar rol?"
-                : "¿Actualizar este usuario?"
-        }
+        titulo={titulosPorAccion[accion] || "¿Actualizar este usuario?"}
       >
         <ModalDatosContenedor>
           {accion === "cambiarDepartamento" && (
@@ -218,6 +181,20 @@ export default function ModalUsuarios({
               opciones={roles}
               seleccione="Seleccione"
               setNombre={setNombreRol}
+              indice={1}
+            />
+          )}
+
+          {accion === "cambiarInstitucion" && (
+            <SelectOpcion
+              idOpcion={idInstitucion}
+              nombre={"Cambiar a"}
+              handleChange={(e) => {
+                cambiarSeleccionInstitucion(e, setIdInstitucion);
+              }}
+              opciones={instituciones}
+              seleccione="Seleccione"
+              setNombre={setNombreInstitucion}
               indice={1}
             />
           )}
@@ -311,44 +288,30 @@ export default function ModalUsuarios({
 }
 
 /**
- <FormCrearUsuario
-            idInstitucion={idInstitucion}
-            idDepartamento={idDepartamento}
-            idRol={idRol}
-            setIdInstitucion={setIdInstitucion}
-            setIdDepartamento={setIdDepartamento}
-            setIdRol={setIdRol}
-            setNombreDepartamento={setNombreDepartamento}
-            setNombreInstitucion={setNombreInstitucion}
-            setNombreRol={setNombreRol}
-            cedula={cedula}
-            setCedula={setCedula}
-            correo={correo}
-            setCorreo={setCorreo}
-            nombre={nombre}
-            setNombre={setNombre}
-            apellido={apellido}
-            setApellido={setApellido}
-            claveUno={claveUno}
-            setClaveUno={setClaveUno}
-            claveDos={claveDos}
-            setClaveDos={setClaveDos}
-            validarCedula={validarCedula}
-            setValidarCedula={setValidarCedula}
-            validarCorreo={validarCorreo}
-            setValidarCorreo={setValidarCorreo}
-            validarNombre={validarNombre}
-            setValidarNombre={setValidarNombre}
-            validarApellido={validarApellido}
-            setValidarApellido={setValidarApellido}
-            validarClave={validarClave}
-            setValidarClave={setValidarClave}
-            mensaje={mensaje}
-            setMensaje={setMensaje}
-            departamentos={departamentos}
-            instituciones={instituciones}
-            roles={roles}
-            autorizar={autorizar}
-            setAutorizar={setAutorizar}
-          />
- */
+ const handleCrearUsuario = async () => {
+    try {
+      const nuevoUsuario = {
+        cedula: cedula,
+        nombre: nombre,
+        apellido: apellido,
+        correo: correo,
+        claveUno: claveUno,
+        claveDos: claveDos,
+        id_rol: idRol,
+        autorizar: autorizar,
+        institucion: [{ id: idInstitucion }],
+        departamento: [{ id: idDepartamento }],
+      };
+      await dispatch(
+        crearUsuario({
+          nuevoUsuario: nuevoUsuario,
+          notify: notify,
+          cerrarModal: cerrarModal,
+          setAccion: setAccion,
+        }),
+      ).unwrap();
+    } catch (error) {
+      console.log(error);
+    }
+  };
+*/

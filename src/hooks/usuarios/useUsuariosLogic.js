@@ -48,6 +48,7 @@ export function useUsuariosLogic() {
   const [validarCedulaUsuario, setValidarCedulaUsuario] = useState(false);
   const [validarCorreoUsuario, setValidarCorreoUsuario] = useState(false);
   const [validarNombreUsuario, setValidarNombreUsuario] = useState(false);
+  const [validarTelefonoUsuario, setValidarTelefonoUsuario] = useState(false);
   const [validarSectorUsuario, setValidarSectorUsuario] = useState(false);
   const [validarProfesionUsuario, setValidarProfesionUsuario] = useState(false);
   const [validarResolucionUsuario, setValidarResolucionUsuario] =
@@ -193,6 +194,8 @@ export function useUsuariosLogic() {
     setValidarApellido: setValidarApellidoUsuario,
     validarApellidoDos: validarApellidoUsuarioDos,
     setValidarApellidoDos: setValidarApellidoUsuarioDos,
+    validarTelefono: validarTelefonoUsuario,
+    setValidarTelefono: setValidarTelefonoUsuario,
     validarCorreo: validarCorreoUsuario,
     setValidarCorreo: setValidarCorreoUsuario,
     validarSector: validarSectorUsuario,
