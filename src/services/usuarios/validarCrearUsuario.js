@@ -28,17 +28,7 @@ import obtenerDatosUsuarioToken from "../obtenerDatosUsuarioToken"; // Función 
  @returns {Promise<Object>} Respuesta estructurada con el resultado de la validación.
 */
 
-export default async function validarCrearUsuario(
-  cedula,
-  nombre,
-  apellido,
-  correo,
-  claveUno,
-  claveDos,
-  id_rol,
-  autorizar,
-  instituciones
-) {
+export default async function validarCrearUsuario(datos) {
   try {
     // 1. Validar identidad del usuario activo mediante el token.
     const validaciones = await obtenerDatosUsuarioToken();
@@ -47,27 +37,18 @@ export default async function validarCrearUsuario(
     if (validaciones.status === "error") {
       return retornarRespuestaFunciones(
         validaciones.status,
-        validaciones.message
+        validaciones.message,
       );
     }
 
     // 3. Validar los campos del nuevo usuario.
-    const validandoCampos = ValidarCampos.validarCamposRegistro(
-      cedula,
-      nombre,
-      apellido,
-      correo,
-      claveUno,
-      claveDos,
-      id_rol,
-      autorizar
-    );
+    const validandoCampos = ValidarCampos.validarCamposRegistro(datos);
 
     // 4. Si los campos son inválidos, retornar error.
     if (validandoCampos.status === "error") {
       return retornarRespuestaFunciones(
         validandoCampos.status,
-        validandoCampos.message
+        validandoCampos.message,
       );
     }
 
@@ -97,7 +78,7 @@ export default async function validarCrearUsuario(
     if (validaciones.id_rol === 1) {
       datosInstitucion = await prisma.institucion.findFirst({
         where: {
-          id: instituciones?.[0].id,
+          id: datos.institucion?.[0].id,
         },
         select: {
           id: true,
@@ -129,7 +110,7 @@ export default async function validarCrearUsuario(
     if (claveEncriptada.status === "error") {
       return retornarRespuestaFunciones(
         claveEncriptada.status,
-        claveEncriptada.message
+        claveEncriptada.message,
       );
     }
 
@@ -146,8 +127,9 @@ export default async function validarCrearUsuario(
       institucion: datosInstitucion,
       id_institucion:
         validaciones.id_rol === 1
-          ? instituciones
+          ? datos.institucion
           : [{ id: datosInstitucion.id }],
+      departamento: datos.departamento,
       id_creador: validaciones.id_usuario,
       token: tokenAuth,
     });
@@ -158,7 +140,7 @@ export default async function validarCrearUsuario(
     // Retorna una respuesta del error inesperado
     return retornarRespuestaFunciones(
       "error",
-      "Error interno validar crear usuario"
+      "Error interno validar crear usuario",
     );
   }
 }

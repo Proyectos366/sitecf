@@ -97,6 +97,7 @@ export default function ModalUsuarios({
     notify: notify,
     cerrarModal: cerrarModal,
     setAccion: setAccion,
+    dispatch: dispatch,
   };
 
   return (

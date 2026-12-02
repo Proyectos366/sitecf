@@ -5,7 +5,17 @@ const handleCrearUsuario = async (datos, acciones) => {
     const nuevoUsuario = {
       cedula: datos.cedula,
       nombre: datos.nombre,
+      nombre_dos: datos.nombreDos,
       apellido: datos.apellido,
+      apellido_dos: datos.apellidoDos,
+      sector: datos.sector,
+      direccion: datos.direccion,
+      telefono: datos.telefono,
+      genero: datos.genero,
+      f_n: datos.fechaN,
+      f_ingreso: datos.fechaI,
+      profesion: datos.profesion,
+      resolucion: datos.resolucion,
       correo: datos.correo,
       claveUno: datos.claveUno,
       claveDos: datos.claveDos,
@@ -15,19 +25,16 @@ const handleCrearUsuario = async (datos, acciones) => {
       departamento: [{ id: datos.idDepartamento }],
     };
 
+   
 
-    console.log(nuevoUsuario);
-    
-
-
-    // await dispatch(
-    //   crearUsuario({
-    //     nuevoUsuario: nuevoUsuario,
-    //     notify: acciones.notify,
-    //     cerrarModal: acciones.cerrarModal,
-    //     setAccion: acciones.setAccion,
-    //   }),
-    // ).unwrap();
+    await acciones.dispatch(
+      crearUsuario({
+        nuevoUsuario: nuevoUsuario,
+        notify: acciones.notify,
+        cerrarModal: acciones.cerrarModal,
+        setAccion: acciones.setAccion,
+      }),
+    ).unwrap();
   } catch (error) {
     console.log(error);
   }

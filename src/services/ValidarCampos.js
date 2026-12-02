@@ -1019,17 +1019,22 @@ export default class ValidarCampos {
    @param {string|number} autorizar - Valor que indica si el usuario está autorizado.
    @returns {Object} Objeto con estado, mensaje y datos validados o error.
   */
-  static validarCamposRegistro(
-    cedula,
-    nombre,
-    apellido,
-    correo,
-    claveUno,
-    claveDos,
-    id_rol,
-    autorizar,
-  ) {
+  static validarCamposRegistro(datos) {
     try {
+      const {
+        cedula,
+        nombre,
+        apellido,
+        correo,
+        claveUno,
+        claveDos,
+        id_rol,
+        autorizar,
+      } = datos;
+
+      console.log(datos);
+      
+
       // 1. Validaciones individuales
       const validarCorreo = this.validarCampoCorreo(correo);
       const validarCedula = this.validarCampoCedula(cedula);
@@ -2875,34 +2880,3 @@ export default class ValidarCampos {
     }
   }
 }
-
-/** 
-  static validarCampoAlias(alias, indice) {
-    try {
-      // 1. Verifica si el campo está vacío
-      if (!alias) {
-        return retornarRespuestaFunciones("error", "Error, campo alias vacío");
-      }
-
-      // 2. Expresión regular para validar el formato
-      if (!indice ? !estanteRegex.test(alias) : !carpetaRegex.test(alias)) {
-        return retornarRespuestaFunciones(
-          "error",
-          "Error, formato de alias inválido",
-        );
-      }
-
-      // 3. Normaliza el alias (opcional - puedes elegir qué formato prefieres)
-      const aliasNormalizado = alias.toLowerCase();
-
-      // 4. Retorna respuesta exitosa con el alias validado
-      return retornarRespuestaFunciones("ok", "Campo alias correcto", {
-        alias: aliasNormalizado,
-      });
-    } catch (error) {
-      // 5. Manejo de errores inesperados
-      console.log(`Error interno campo alias: ` + error);
-      return retornarRespuestaFunciones("error", "Error interno campo alias");
-    }
-  }
-*/

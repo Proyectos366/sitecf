@@ -24,31 +24,13 @@ import registrarEventoSeguro from "@/libs/trigget"; // Servicio para registrar e
 export async function POST(request) {
   try {
     // 1. Extrae los datos del cuerpo de la solicitud
-    const {
-      cedula,
-      nombre,
-      apellido,
-      correo,
-      claveUno,
-      claveDos,
-      id_rol,
-      autorizar,
-      institucion,
-      departamento,
-    } = await request.json();
+    const datos = await request.json();
 
     // 2. Ejecuta la validación de los datos recibidos
-    const validaciones = await validarCrearUsuario(
-      cedula,
-      nombre,
-      apellido,
-      correo,
-      claveUno,
-      claveDos,
-      id_rol,
-      autorizar,
-      institucion,
-    );
+    const validaciones = await validarCrearUsuario(datos);
+
+    console.log(validaciones);
+    
 
     // 3. Si la validación falla, registra el intento fallido y retorna error 400
     if (validaciones.status === "error") {
@@ -99,7 +81,7 @@ export async function POST(request) {
             connect: validaciones.id_institucion.map(({ id }) => ({ id })),
           },
           MiembrosDepartamentos: {
-            connect: departamento.map(({ id }) => ({ id })),
+            connect: validaciones.departamento.map(({ id }) => ({ id })),
           },
         },
       }),
