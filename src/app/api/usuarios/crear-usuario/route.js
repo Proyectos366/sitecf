@@ -29,9 +29,6 @@ export async function POST(request) {
     // 2. Ejecuta la validación de los datos recibidos
     const validaciones = await validarCrearUsuario(datos);
 
-    console.log(validaciones);
-    
-
     // 3. Si la validación falla, registra el intento fallido y retorna error 400
     if (validaciones.status === "error") {
       await registrarEventoSeguro(request, {
@@ -58,10 +55,20 @@ export async function POST(request) {
         data: {
           cedula: validaciones.cedula,
           nombre: validaciones.nombre,
+          nombre_dos: validaciones.nombre_dos,
           apellido: validaciones.apellido,
+          apellido_dos: validaciones.apellido_dos,
+          sector: validaciones.sector,
+          direccion: validaciones.direccion,
+          telefono: validaciones.telefono,
+          genero: validaciones.genero,
+          f_n: validaciones.f_n,
+          f_ingreso: validaciones.f_ingreso,
+          profesion: validaciones.profesion,
+          resolucion: validaciones.resolucion,
           correo: validaciones.correo,
           token: validaciones.token,
-          clave: validaciones.claveEncriptada,
+          clave: validaciones.clave,
           id_rol: validaciones.id_rol,
           id_usuario: validaciones.id_creador,
           validado: validaciones.autorizar,
@@ -93,9 +100,19 @@ export async function POST(request) {
         select: {
           id: true,
           cedula: true,
-          correo: true,
           nombre: true,
+          nombre_dos: true,
           apellido: true,
+          apellido_dos: true,
+          sector: true,
+          direccion: true,
+          telefono: true,
+          genero: true,
+          f_n: true,
+          f_ingreso: true,
+          profesion: true,
+          resolucion: true,
+          correo: true,
           borrado: true,
           validado: true,
           createdAt: true,
@@ -108,6 +125,12 @@ export async function POST(request) {
               id: true,
               nombre: true,
               descripcion: true,
+            },
+          },
+          nomina: {
+            select: {
+              id: true,
+              nombre: true,
             },
           },
         },

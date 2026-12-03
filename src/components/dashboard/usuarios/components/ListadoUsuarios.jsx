@@ -12,6 +12,7 @@ import { formatearCedula } from "@/utils/formatearCedula";
 
 import { cambiarAccesoUsuario } from "@/store/features/usuarios/thunks/cambiarAccesoUsuario";
 import { eliminarRestaurarUsuario } from "@/store/features/usuarios/thunks/eliminarRestaurarUsuario";
+import { formatearTelefono } from "@/utils/formatearTelefono";
 
 export default function ListadoUsuarios({
   usuario,
@@ -33,6 +34,45 @@ export default function ListadoUsuarios({
         indice={1}
         nombre={"Cédula"}
         valor={formatearCedula(usuario.cedula)}
+      />
+
+      <BloqueInfoUsuario indice={1} nombre={"Sector"} valor={usuario.sector} />
+      <BloqueInfoUsuario
+        indice={1}
+        nombre={"Dirección"}
+        valor={usuario.direccion}
+      />
+
+      <BloqueInfoUsuario
+        indice={1}
+        nombre={"Teléfono"}
+        valor={formatearTelefono(usuario.telefono)}
+      />
+      <BloqueInfoUsuario
+        indice={1}
+        nombre={"Género"}
+        valor={usuario.genero ? "Masculino" : "Femenino"}
+      />
+      <BloqueInfoUsuario
+        indice={1}
+        nombre={"Fecha de Nacimiento"}
+        valor={formatearFecha(usuario.f_n)}
+      />
+      <BloqueInfoUsuario
+        indice={1}
+        nombre={"Fecha de Ingreso"}
+        valor={formatearFecha(usuario.f_ingreso)}
+      />
+
+      <BloqueInfoUsuario
+        indice={1}
+        nombre={"Profesión"}
+        valor={usuario.profesion}
+      />
+      <BloqueInfoUsuario
+        indice={1}
+        nombre={"Resolución"}
+        valor={usuario.resolucion}
       />
 
       <BloqueInfoUsuario indice={1} nombre={"Correo"} valor={usuario.correo} />
@@ -105,10 +145,10 @@ export default function ListadoUsuarios({
             usuario.id_rol === 2
               ? "Administrador"
               : usuario.id_rol === 3
-              ? "Director"
-              : usuario.id_rol === 4
-              ? "Empleado"
-              : "Sin rol asignado"
+                ? "Director"
+                : usuario.id_rol === 4
+                  ? "Empleado"
+                  : "Sin rol asignado"
           }
         />
 
@@ -150,7 +190,7 @@ export default function ListadoUsuarios({
               eliminarRestaurarUsuario({
                 estado: usuario.borrado,
                 id_usuario: usuario.id,
-              })
+              }),
             );
           }}
         />
@@ -170,7 +210,7 @@ export default function ListadoUsuarios({
               cambiarAccesoUsuario({
                 validado: usuario.validado,
                 idUsuario: usuario.id,
-              })
+              }),
             );
           }}
         />

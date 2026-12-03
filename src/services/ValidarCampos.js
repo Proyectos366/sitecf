@@ -19,6 +19,8 @@ import { estanteRegex } from "@/utils/regex/nombreEstanteRegex";
 import { carpetaRegex } from "@/utils/regex/nombreCarpetaRegex";
 import { regexGeneral } from "@/utils/regex/regexGeneral";
 
+import validarFechaIsoFlexibleZod from "@/zod/fechaIsoFlexibleZod";
+
 /**
  Clase que agrupa métodos estáticos para validar campos individuales. Cada método retorna una
  respuesta estructurada con estado, mensaje y datos procesados.
@@ -108,13 +110,13 @@ export default class ValidarCampos {
    @param {string} texto - Texto ingresado por el usuario.
    @returns {Object} Objeto con estado, mensaje y texto normalizado si es válido.
   */
-  static validarCampoTexto(texto) {
+  static validarCampoTexto(texto, detalles) {
     try {
       // 1. Verifica si el campo está vacío
       if (!texto) {
         return retornarRespuestaFunciones(
           "error",
-          "Error campo texto vacio...",
+          `Error campo ${detalles ? detalles : "texto"} vacio`,
         );
       }
 
@@ -122,7 +124,7 @@ export default class ValidarCampos {
       const textoLetrasMinusculas = texto.toLowerCase();
 
       // 3. Retorna respuesta exitosa con el texto validado
-      return retornarRespuestaFunciones("ok", "Campo valido...", {
+      return retornarRespuestaFunciones("ok", "Campo valido", {
         texto: textoLetrasMinusculas,
       });
     } catch (error) {
@@ -130,10 +132,7 @@ export default class ValidarCampos {
       console.log(`Error, interno campo texto: ` + error);
 
       // Retorna una respuesta del error inesperado
-      return retornarRespuestaFunciones(
-        "error",
-        "Error, interno campo texto...",
-      );
+      return retornarRespuestaFunciones("error", "Error, interno campo texto");
     }
   }
 
@@ -550,10 +549,7 @@ export default class ValidarCampos {
     try {
       // 1. Verifica si el campo está vacío
       if (genero === null || genero === undefined || genero === "") {
-        return retornarRespuestaFunciones(
-          "error",
-          "Error, campo genero vacío...",
-        );
+        return retornarRespuestaFunciones("error", "Error, campo genero vacío");
       }
 
       // 2. Normaliza el valor a string en minúsculas
@@ -563,7 +559,7 @@ export default class ValidarCampos {
       if (!["1", "2", "true", "false"].includes(valor)) {
         return retornarRespuestaFunciones(
           "error",
-          "Error, campo debe ser hombre o mujer...",
+          "Error, campo debe ser hombre o mujer",
         );
       }
 
@@ -576,15 +572,12 @@ export default class ValidarCampos {
       }
 
       // 5. Retorna respuesta exitosa
-      return retornarRespuestaFunciones("ok", "Campo genero validado...", {
+      return retornarRespuestaFunciones("ok", "Campo genero validado", {
         genero: generoBooleano,
       });
     } catch (error) {
       console.log(`Error interno campo genero: ` + error);
-      return retornarRespuestaFunciones(
-        "error",
-        "Error interno campo genero...",
-      );
+      return retornarRespuestaFunciones("error", "Error interno campo genero");
     }
   }
 
@@ -714,6 +707,61 @@ export default class ValidarCampos {
       );
     }
   }
+
+  /**
+   Valida un campo de fecha usando el esquema flexible de Zod.
+   Acepta formatos ISO 8601, YYYY-MM-DD y DD-MM-YYYY (con guiones o barras).
+   Verifica que sea interpretable, no sea futura y no sea anterior a 1900.
+   @function validarCampoFechaIsoFlexible
+   @param {string} fecha - Fecha ingresada por el usuario en formato flexible.
+   @returns {Object} Objeto con estado, mensaje y la fecha convertida a objeto Date (UTC).
+  */
+  static validarCampoFechaIsoFlexible(fecha, nombreCampo = "fecha") {
+    try {
+      // 1. Ejecuta la validación de Zod usando safeParse
+      const resultado =
+        validarFechaIsoFlexibleZod(nombreCampo).safeParse(fecha);
+
+      // 2. Si la validación falla, retorna el mensaje de error definido en el esquema Zod
+      if (!resultado.success) {
+        const mensajeError = resultado.error.issues[0].message;
+        return retornarRespuestaFunciones("error", mensajeError);
+      }
+
+      // 3. Retorna respuesta exitosa con el objeto Date transformado
+      return retornarRespuestaFunciones("ok", `Campo ${nombreCampo} correcto`, {
+        fecha: resultado.data,
+      });
+    } catch (error) {
+      // 4. Manejo de errores inesperados
+      console.log(`Error interno, campo ${nombreCampo}:`, error);
+
+      return retornarRespuestaFunciones("error", `Error, interno campo ${nombreCampo}`);
+    }
+  }
+
+  // static validarCampoFechaIsoFlexible(fecha, nombreCampo = "fecha") {
+  //   try {
+  //     // 1. Ejecuta la validación de Zod usando safeParse
+  //     const resultado = validarFechaIsoFlexibleZod.safeParse(fecha);
+
+  //     // 2. Si la validación falla, retorna el mensaje de error definido en el esquema Zod
+  //     if (!resultado.success) {
+  //       const mensajeError = resultado.error.issues[0].message;
+  //       return retornarRespuestaFunciones("error", mensajeError);
+  //     }
+
+  //     // 3. Retorna respuesta exitosa con el objeto Date transformado
+  //     return retornarRespuestaFunciones("ok", `Campo ${nombreCampo} correcto`, {
+  //       fecha: resultado.data,
+  //     });
+  //   } catch (error) {
+  //     // 4. Manejo de errores inesperados
+  //     console.log(`Error interno, campo ${nombreCampo}:`, error);
+
+  //     return retornarRespuestaFunciones("error", `Error, interno campo ${nombreCampo}`);
+  //   }
+  // }
 
   /**
    Valida el campo de cantidad de módulos. Verifica que el valor esté presente, sea un número
@@ -1002,80 +1050,6 @@ export default class ValidarCampos {
 
       // Retorna una respuesta del error inesperado
       return retornarRespuestaFunciones("error", "Error interno campo seccion");
-    }
-  }
-
-  /**
-   Valida todos los campos necesarios para registrar un nuevo usuario. Aplica validaciones
-   individuales para cada campo y retorna una respuesta consolidada.
-   @function validarCamposRegistro
-   @param {string|number} cedula - Cédula del usuario.
-   @param {string} nombre - Nombre del usuario.
-   @param {string} apellido - Apellido del usuario.
-   @param {string} correo - Correo electrónico del usuario.
-   @param {string} claveUno - Contraseña principal.
-   @param {string} claveDos - Confirmación de la contraseña.
-   @param {string|number} id_rol - ID del rol asignado al usuario.
-   @param {string|number} autorizar - Valor que indica si el usuario está autorizado.
-   @returns {Object} Objeto con estado, mensaje y datos validados o error.
-  */
-  static validarCamposRegistro(datos) {
-    try {
-      const {
-        cedula,
-        nombre,
-        apellido,
-        correo,
-        claveUno,
-        claveDos,
-        id_rol,
-        autorizar,
-      } = datos;
-
-      console.log(datos);
-      
-
-      // 1. Validaciones individuales
-      const validarCorreo = this.validarCampoCorreo(correo);
-      const validarCedula = this.validarCampoCedula(cedula);
-      const validarNombre = this.validarCampoNombre(nombre);
-      const validarApellido = this.validarCampoNombre(apellido);
-      const validarClave = this.validarCampoClave(claveUno, claveDos);
-      const validarIdRol = this.validarCampoId(id_rol);
-      const validarAutorizar = this.validarCampoNumeroPasarBoolean(
-        autorizar,
-        "autorizar",
-      );
-
-      // 2. Retorna el primer error encontrado
-      if (validarCedula.status === "error") return validarCedula;
-      if (validarNombre.status === "error") return validarNombre;
-      if (validarApellido.status === "error") return validarApellido;
-      if (validarCorreo.status === "error") return validarCorreo;
-      if (validarClave.status === "error") return validarClave;
-      if (validarIdRol.status === "error") return validarIdRol;
-      if (validarAutorizar.status === "error") return validarAutorizar;
-
-      // 3. Retorna respuesta exitosa con todos los datos validados
-      return retornarRespuestaFunciones("ok", "Campos validados...", {
-        cedula: validarCedula.cedula,
-        nombre: validarNombre.nombre,
-        apellido: validarApellido.nombre,
-        correo: validarCorreo.correo,
-        claveUno: validarClave.claveUno,
-        claveDos: validarClave.claveDos,
-        id_rol: validarIdRol.id,
-        autorizar: validarAutorizar.boolean,
-      });
-    } catch (error) {
-      // 4. Manejo de errores inesperados
-      console.log(`Error interno, campos registro usuario: ` + error);
-
-      // Retorna una respuesta del error inesperado
-      return retornarRespuestaFunciones(
-        "error",
-        "Error, interno campos resgistro usuario",
-      );
     }
   }
 

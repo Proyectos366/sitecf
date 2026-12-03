@@ -10,6 +10,7 @@ import CifrarDescifrarClaves from "@/libs/CifrarDescifrarClaves"; // Utilidad pa
 import retornarRespuestaFunciones from "@/utils/respuestasValidaciones"; // Utilidad para generar respuestas estandarizadas
 import ValidarCampos from "../ValidarCampos"; // Utilidad para validar campos individuales
 import obtenerDatosUsuarioToken from "../obtenerDatosUsuarioToken"; // Función para obtener los datos del usuario activo a través del token de autenticación
+import validarCamposCrearUsuario from "./validarCamposCrearUsuario";
 
 /**
  Valida los datos del usuario activo, los campos del nuevo usuario y las condiciones de registro.
@@ -42,7 +43,7 @@ export default async function validarCrearUsuario(datos) {
     }
 
     // 3. Validar los campos del nuevo usuario.
-    const validandoCampos = ValidarCampos.validarCamposRegistro(datos);
+    const validandoCampos = validarCamposCrearUsuario(datos);
 
     // 4. Si los campos son inválidos, retornar error.
     if (validandoCampos.status === "error") {
@@ -104,7 +105,9 @@ export default async function validarCrearUsuario(datos) {
     }
 
     // 10. Cifrar la contraseña del nuevo usuario.
-    const claveEncriptada = await CifrarDescifrarClaves.cifrarClave(claveUno);
+    const claveEncriptada = await CifrarDescifrarClaves.cifrarClave(
+      validandoCampos.claveUno,
+    );
 
     // 11. Si la encriptación falla, retornar error.
     if (claveEncriptada.status === "error") {
@@ -119,8 +122,18 @@ export default async function validarCrearUsuario(datos) {
       id_usuario: validaciones.id_usuario,
       cedula: validandoCampos.cedula,
       nombre: validandoCampos.nombre,
+      nombre_dos: validandoCampos.nombre_dos,
       apellido: validandoCampos.apellido,
-      claveEncriptada: claveEncriptada.claveEncriptada,
+      apellido_dos: validandoCampos.apellido_dos,
+      sector: validandoCampos.sector,
+      direccion: validandoCampos.direccion,
+      telefono: validandoCampos.telefono,
+      genero: validandoCampos.genero,
+      f_n: validandoCampos.f_n,
+      f_ingreso: validandoCampos.f_ingreso,
+      profesion: validandoCampos.profesion,
+      resolucion: validandoCampos.resolucion,
+      clave: claveEncriptada.claveEncriptada,
       correo: validandoCampos.correo,
       id_rol: validandoCampos.id_rol,
       autorizar: validandoCampos.autorizar,
