@@ -21,83 +21,77 @@ model role {
 }
 
 model usuario {
-  id           Int       @id @default(autoincrement())
-  cedula       Int       @unique
+  id           Int      @id @default(autoincrement())
+  cedula       Int      @unique
   nombre       String
-  nombre_dos   String?   @default("")
+  nombre_dos   String?  @default("")
   apellido     String
-  apellido_dos String?   @default("")
-  sector       String?   @default("")
-  direccion    String?   @default("")
-  telefono     String?   @unique
-  genero       Boolean   @default(true)
+  apellido_dos String?  @default("")
+  sector       String?  @default("")
+  direccion    String?  @default("")
+  telefono     String?  @unique
+  genero       Boolean  @default(true)
   f_n          DateTime
-  f_ingreso    DateTime  @default(now())
-  profesion    String?   @default("")
-  resolucion   String    @unique
-  correo       String    @unique
-  token        String    @unique
+  profesion    String?  @default("")
+  correo       String   @unique
+  token        String   @unique
   clave        String
-  borrado      Boolean   @default(false)
-  validado     Boolean   @default(false)
+  borrado      Boolean  @default(false)
+  validado     Boolean  @default(false)
   id_rol       Int // Clave foránea hacia role
   id_usuario   Int?
   id_nomina    Int?
-  updatedAt    DateTime  @default(now())
-  createdAt    DateTime  @default(now())
+  updatedAt    DateTime @default(now())
+  createdAt    DateTime @default(now())
 
   // Relaciones
-  roles                  role           @relation(name: "UsuarioRole", fields: [id_rol], references: [id])
-  creador                usuario?       @relation(name: "CreadorUsuarios", fields: [id_usuario], references: [id])
-  usuarios_creados       usuario[]      @relation(name: "CreadorUsuarios")
-  imagenes               imagen[] // Relación uno a muchos con Imagen
-  CreadorInstitucion     institucion[]  @relation(name: "CreadorInstitucion")
-  MiembrosInstitucion    institucion[]  @relation(name: "MiembrosInstitucion")
-  CreadorDeDepartamentos departamento[] @relation(name: "CreadorDepartamento")
-  MiembrosDepartamentos  departamento[] @relation(name: "MiembrosDepartamento")
-  CreadorEstantes        estante[]      @relation(name: "CreadorEstante")
-  CreadorCarpetas        carpeta[]      @relation(name: "CreadorCarpeta")
-  CreadorArchivos        archivo[]      @relation(name: "CreadorArchivo")
-
-  creadorDeComunas   comuna[]    @relation(name: "CreadorComuna")
-  creadorDeCircuitos circuito[]  @relation(name: "CreadorCircuito")
-  creadorDeConsejos  consejo[]   @relation(name: "CreadorConsejo")
-  beneficios         beneficio[] @relation(name: "CreadorBeneficio")
-  familiares         familiar[]  @relation(name: "CreadorFamiliar")
-  voceros            vocero[]    @relation(name: "CreadorVocero") // El usuario solo crea voceros, no los "posee"
-  novedades          novedad[]   @relation(name: "CreadorNovedad")
-
-  MiembrosPaises pais[] @relation(name: "MiembrosPaises")
-  CreadorPaises  pais[] @relation(name: "CreadorPaises")
-
-  MiembrosEstados estado[] @relation(name: "MiembrosEstados")
-  CreadorEstados  estado[] @relation(name: "CreadorEstados")
-
-  MiembrosMunicipios municipio[] @relation(name: "MiembrosMunicipios")
-  CreadorMunicipios  municipio[] @relation(name: "CreadorMunicipios")
-
-  MiembrosParroquias parroquia[] @relation(name: "MiembrosParroquias")
-  CreadorParroquias  parroquia[] @relation(name: "CreadorParroquias")
-
-  nomina         nomina?  @relation(name: "NominaUsuario", fields: [id_nomina], references: [id])
-  nominasCreadas nomina[] @relation(name: "CreadorNomina")
-
-  sueldos        sueldo[] @relation(name: "SueldoUsuario")
-  sueldosCreados sueldo[] @relation(name: "CreadorSueldo")
-
-  asignacion_geograficas asignacion_geografica[] @relation(name: "CreadorAsignacionGeografica")
-  cargos                 cargo[]                 @relation(name: "CreadorCargo")
-  cargoAsignado          cargo[]                 @relation(name: "AsignadoCargo")
-  modulos                modulo[]                @relation(name: "CreadorModulo")
-  formaciones            formacion[]             @relation(name: "CreadorFormacion")
-  formadores             asistencia[]            @relation(name: "FormadorAsistencia")
-  validadores            asistencia[]            @relation(name: "ValidadorAsistencia")
-  verificadores          curso[]                 @relation(name: "VerificadorCurso")
-  certificadores         curso[]                 @relation(name: "CertificadorCurso")
-  cursos                 curso[]                 @relation(name: "CreadorCurso")
-  asistencias            asistencia[]            @relation(name: "CreadorAsistencia")
-  entidades              entidad[]               @relation(name: "CreadorEntidad")
-  proyecto               proyecto[]              @relation(name: "CreadorProyecto")
+  roles                    role                    @relation(name: "UsuarioRole", fields: [id_rol], references: [id])
+  creador                  usuario?                @relation(name: "CreadorUsuarios", fields: [id_usuario], references: [id])
+  usuarios_creados         usuario[]               @relation(name: "CreadorUsuarios")
+  imagenes                 imagen[] // Relación uno a muchos con Imagen
+  CreadorInstitucion       institucion[]           @relation(name: "CreadorInstitucion")
+  MiembrosInstitucion      institucion[]           @relation(name: "MiembrosInstitucion")
+  CreadorDeDepartamentos   departamento[]          @relation(name: "CreadorDepartamento")
+  MiembrosDepartamentos    departamento[]          @relation(name: "MiembrosDepartamento")
+  CreadorEstantes          estante[]               @relation(name: "CreadorEstante")
+  CreadorCarpetas          carpeta[]               @relation(name: "CreadorCarpeta")
+  CreadorArchivos          archivo[]               @relation(name: "CreadorArchivo")
+  creadorDeComunas         comuna[]                @relation(name: "CreadorComuna")
+  creadorDeCircuitos       circuito[]              @relation(name: "CreadorCircuito")
+  creadorDeConsejos        consejo[]               @relation(name: "CreadorConsejo")
+  beneficios               beneficio[]             @relation(name: "CreadorBeneficio")
+  familiares               familiar[]              @relation(name: "CreadorFamiliar")
+  voceros                  vocero[]                @relation(name: "CreadorVocero") // El usuario solo crea voceros, no los "posee"
+  novedades                novedad[]               @relation(name: "CreadorNovedad")
+  MiembrosPaises           pais[]                  @relation(name: "MiembrosPaises")
+  CreadorPaises            pais[]                  @relation(name: "CreadorPaises")
+  MiembrosEstados          estado[]                @relation(name: "MiembrosEstados")
+  CreadorEstados           estado[]                @relation(name: "CreadorEstados")
+  MiembrosMunicipios       municipio[]             @relation(name: "MiembrosMunicipios")
+  CreadorMunicipios        municipio[]             @relation(name: "CreadorMunicipios")
+  MiembrosParroquias       parroquia[]             @relation(name: "MiembrosParroquias")
+  CreadorParroquias        parroquia[]             @relation(name: "CreadorParroquias")
+  nomina                   nomina?                 @relation(name: "NominaUsuario", fields: [id_nomina], references: [id])
+  nominasCreadas           nomina[]                @relation(name: "CreadorNomina")
+  sueldos                  sueldo[]                @relation(name: "SueldoUsuario")
+  sueldosCreados           sueldo[]                @relation(name: "CreadorSueldo")
+  cuentas                  cuentaBancaria[]        @relation(name: "CuentaBancariaUsuario")
+  cuentasCreadas           cuentaBancaria[]        @relation(name: "CreadorCuentaBancaria")
+  periodosLaborales        periodoLaboral[]        @relation(name: "PeriodosLaboralesUsuario")
+  periodosLaboralesCreados periodoLaboral[]        @relation(name: "CreadorPeriodosLaborales")
+  asignacion_geograficas   asignacion_geografica[] @relation(name: "CreadorAsignacionGeografica")
+  cargos                   cargo[]                 @relation(name: "CreadorCargo")
+  cargoAsignado            cargo[]                 @relation(name: "AsignadoCargo")
+  modulos                  modulo[]                @relation(name: "CreadorModulo")
+  formaciones              formacion[]             @relation(name: "CreadorFormacion")
+  formadores               asistencia[]            @relation(name: "FormadorAsistencia")
+  validadores              asistencia[]            @relation(name: "ValidadorAsistencia")
+  verificadores            curso[]                 @relation(name: "VerificadorCurso")
+  certificadores           curso[]                 @relation(name: "CertificadorCurso")
+  cursos                   curso[]                 @relation(name: "CreadorCurso")
+  asistencias              asistencia[]            @relation(name: "CreadorAsistencia")
+  entidades                entidad[]               @relation(name: "CreadorEntidad")
+  proyecto                 proyecto[]              @relation(name: "CreadorProyecto")
 
   @@index([id_rol])
   @@index([id_usuario])
@@ -376,9 +370,10 @@ model cargo {
   updatedAt   DateTime @default(now())
   createdAt   DateTime @default(now())
 
-  creador   usuario   @relation(name: "CreadorCargo", fields: [id_usuario], references: [id])
-  asignadoA usuario[] @relation(name: "AsignadoCargo")
-  voceros   vocero[]
+  creador           usuario          @relation(name: "CreadorCargo", fields: [id_usuario], references: [id])
+  asignadoA         usuario[]        @relation(name: "AsignadoCargo")
+  voceros           vocero[]
+  periodosLaborales periodoLaboral[]
 }
 
 model asignacion_geografica {
@@ -727,6 +722,47 @@ model sueldo {
 
   creador usuario  @relation(name: "CreadorSueldo", fields: [id_usuario], references: [id])
   usuario usuario? @relation(name: "SueldoUsuario", fields: [id_usuario], references: [id])
+}
+
+model cuentaBancaria {
+  id          Int      @id @default(autoincrement())
+  banco       String
+  tipo_cuenta String // ahorro, corriente
+  numero      String
+  titular     String?
+  principal   Boolean  @default(true)
+  activa      Boolean  @default(true)
+  id_usuario  Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now())
+
+  creador  usuario   @relation(name: "CreadorCuentaBancaria", fields: [id_usuario], references: [id])
+  usuarios usuario[] @relation(name: "CuentaBancariaUsuario")
+
+  @@unique([id_usuario, numero])
+}
+
+model periodoLaboral {
+  id                 Int       @id @default(autoincrement())
+  fecha_inicio       DateTime
+  fecha_fin          DateTime?
+  tipo               String
+  motivo_fin         String?
+  computa_antiguedad Boolean   @default(true)
+  observacion        String?
+  funcion            String?
+  resolucion         String
+  id_usuario         Int // dueño del periodo
+  id_creador         Int // admin que lo registró
+  id_cargo           Int?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @default(now())
+
+  usuario usuario @relation("PeriodosLaboralesUsuario", fields: [id_usuario], references: [id])
+  creador usuario @relation("CreadorPeriodosLaborales", fields: [id_creador], references: [id])
+  cargos  cargo?  @relation(fields: [id_cargo], references: [id])
+
+  @@index([id_usuario, fecha_inicio])
 }
 
 model eventos {
