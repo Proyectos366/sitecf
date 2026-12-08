@@ -22,7 +22,7 @@ COPY database.config.mjs ./database.config.mjs
 ENV NODE_ENV=production
 USER nextjs
 
-CMD ["npm", "run", "db:migrate:deploy"]
+CMD ["npm", "run", "db:push", "--", "--accept-data-loss"]
 
 FROM dependencies AS builder
 

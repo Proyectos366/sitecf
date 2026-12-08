@@ -58,21 +58,11 @@ export default function ListadoUsuarios({
         nombre={"Fecha de Nacimiento"}
         valor={formatearFecha(usuario.f_n)}
       />
-      <BloqueInfoUsuario
-        indice={1}
-        nombre={"Fecha de Ingreso"}
-        valor={formatearFecha(usuario.f_ingreso)}
-      />
 
       <BloqueInfoUsuario
         indice={1}
         nombre={"Profesión"}
         valor={usuario.profesion}
-      />
-      <BloqueInfoUsuario
-        indice={1}
-        nombre={"Resolución"}
-        valor={usuario.resolucion}
       />
 
       <BloqueInfoUsuario indice={1} nombre={"Correo"} valor={usuario.correo} />

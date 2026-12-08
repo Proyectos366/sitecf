@@ -55,9 +55,7 @@ export default function FormCrearUsuario({
     setTelefono,
     setGenero,
     setFechaN,
-    setFechaI,
     setProfesion,
-    setResolucion,
     setCorreo,
     setClaveUno,
     setClaveDos,
@@ -77,9 +75,7 @@ export default function FormCrearUsuario({
     telefono,
     genero,
     fechaN,
-    fechaI,
     profesion,
-    resolucion,
     correo,
     nombreInstitucion,
     nombreDepartamento,
@@ -109,12 +105,8 @@ export default function FormCrearUsuario({
     setValidarSector,
     validarProfesion,
     setValidarProfesion,
-    validarResolucion,
-    setValidarResolucion,
     validarFechaN,
     setValidarFechaN,
-    validarFechaI,
-    setValidarFechaI,
     validarCorreo,
     setValidarCorreo,
     validarTelefono,
@@ -304,12 +296,11 @@ export default function FormCrearUsuario({
             seleccione={"Seleccione"}
           />
 
-          <InputFecha
-            nombre={"Fecha de ingreso"}
-            value={fechaI}
-            setValue={setFechaI}
-            validarFecha={validarFechaI}
-            setValidarFecha={setValidarFechaI}
+          <InputTelefono
+            value={telefono}
+            setValue={setTelefono}
+            validarTelefono={validarTelefono}
+            setValidarTelefono={setValidarTelefono}
           />
         </AgruparCamposForm>
 
@@ -322,22 +313,6 @@ export default function FormCrearUsuario({
             validarNombre={validarSector}
             setValidarNombre={setValidarSector}
             placeholder={"Ejemplo: la coromoto, la caridad, etc..."}
-          />
-
-          <InputResolucion
-            value={resolucion}
-            setValue={setResolucion}
-            validarResolucion={validarResolucion}
-            setValidarResolucion={setValidarResolucion}
-          />
-        </AgruparCamposForm>
-
-        <AgruparCamposForm>
-          <InputTelefono
-            value={telefono}
-            setValue={setTelefono}
-            validarTelefono={validarTelefono}
-            setValidarTelefono={setValidarTelefono}
           />
 
           <InputNombre

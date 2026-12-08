@@ -25,10 +25,26 @@ const adapter =
 
 const prisma = new PrismaClient({ adapter });
 
+async function upsertBy(model, uniqueField, data) {
+  return model.upsert({
+    where: { [uniqueField]: data[uniqueField] },
+    update: data,
+    create: data,
+  });
+}
+
+async function upsertMany(model, records, uniqueField) {
+  const results = [];
+  for (const record of records) {
+    results.push(await upsertBy(model, uniqueField, record));
+  }
+  return results;
+}
+
 async function main() {
-  // Crear roles iniciales
-  await prisma.role.createMany({
-    data: [
+  await upsertMany(
+    prisma.role,
+    [
       {
         nombre: "master",
         descripcion:
@@ -50,11 +66,13 @@ async function main() {
           "usuario con permisos básicos para ejecutar tareas operativas y acceder solo a las funciones necesarias para su trabajo.",
       },
     ],
-  });
+    "nombre",
+  );
 
   // Crear un usuario inicial conectado al rol Master
-  await prisma.usuario.createMany({
-    data: [
+  await upsertMany(
+    prisma.usuario,
+    [
       {
         cedula: 212592300,
         nombre: "caslero",
@@ -64,9 +82,7 @@ async function main() {
         telefono: "04243170497",
         genero: true,
         f_n: new Date("1990-01-01T00:00:00.000Z"),
-        f_ingreso: new Date("2025-02-03T08:00:00.000Z"),
         profesion: "ingeniero en informatica",
-        resolucion: "001-023",
         correo: "caslerojperazab@gmail.com",
         token: "6w2r5ks4rb1gd4r1",
         validado: true,
@@ -81,9 +97,7 @@ async function main() {
         direccion: "el saman, calle principal, casa n° 10",
         telefono: "04149599796",
         f_n: new Date("1990-01-02T00:00:00.000Z"),
-        f_ingreso: new Date("2024-02-03T08:00:00.000Z"),
         profesion: "tecnico informatica",
-        resolucion: "002-024",
         correo: "jhorjan2013@gmail.com",
         token: "cs9vot27ih0vm4tb",
         validado: true,
@@ -101,9 +115,7 @@ async function main() {
         telefono: "04144887897",
         genero: true,
         f_n: new Date("1991-01-08T00:00:00.000Z"),
-        f_ingreso: new Date("2024-02-03T08:00:00.000Z"),
         profesion: "tecnico informatica",
-        resolucion: "001-025",
         correo: "carlosjperazab@gmail.com",
         token: "7x3s6lt5sc2he5s2",
         validado: true,
@@ -111,11 +123,13 @@ async function main() {
         id_rol: 2,
       },
     ],
-  });
+    "token",
+  );
 
   // Crear nomina inicial
-  await prisma.nomina.createMany({
-    data: [
+  await upsertMany(
+    prisma.nomina,
+    [
       {
         nombre: "especial",
         codigo: "nom-001",
@@ -137,21 +151,21 @@ async function main() {
         id_usuario: 1,
       },
     ],
-  });
+    "codigo",
+  );
 
   // Crear un pais inicial
-  await prisma.pais.create({
-    data: {
-      nombre: "venezuela",
-      capital: "caracas",
-      serial: "ven",
-      id_usuario: 1,
-    },
+  await upsertBy(prisma.pais, "serial", {
+    nombre: "venezuela",
+    capital: "caracas",
+    serial: "ven",
+    id_usuario: 1,
   });
 
   // Crear estados inicial para un pais
-  await prisma.estado.createMany({
-    data: [
+  await upsertMany(
+    prisma.estado,
+    [
       {
         nombre: "amazonas",
         capital: "puerto ayacucho",
@@ -337,11 +351,13 @@ async function main() {
         id_usuario: 1,
       },
     ],
-  });
+    "serial",
+  );
 
   // Crear municipios inicial para un estado
-  await prisma.municipio.createMany({
-    data: [
+  await upsertMany(
+    prisma.municipio,
+    [
       {
         nombre: "bolívar",
         serial: "ven-01-01",
@@ -439,11 +455,13 @@ async function main() {
         id_usuario: 1,
       },
     ],
-  });
+    "serial",
+  );
 
   // Crear parroquias inicial para un municipio
-  await prisma.parroquia.createMany({
-    data: [
+  await upsertMany(
+    prisma.parroquia,
+    [
       {
         nombre: "augusto mijares",
         serial: "ven-01-01-01",
@@ -475,99 +493,113 @@ async function main() {
         id_usuario: 1,
       },
     ],
-  });
+    "serial",
+  );
 
   // Crear una institucion inicial
-  await prisma.institucion.create({
-    data: {
-      nombre: "contraloria del municipio zamora",
-      descripcion: "contraloria del municipio zamora del estado aragua",
-      rif: "G-20001980-8",
-      sector: "la coromoto",
-      direccion: "calle principal",
-      id_usuario: 1,
-      id_pais: 1,
-      id_estado: 4,
-      id_municipio: 16,
-      id_parroquia: 5,
-    },
+  await upsertBy(prisma.institucion, "rif", {
+    nombre: "contraloria del municipio zamora",
+    descripcion: "contraloria del municipio zamora del estado aragua",
+    rif: "G-20001980-8",
+    codigo: "inst-0000",
+    sector: "la coromoto",
+    direccion: "calle principal",
+    id_usuario: 1,
+    id_pais: 1,
+    id_estado: 4,
+    id_municipio: 16,
+    id_parroquia: 5,
   });
 
   // Crear departamentos inicial para una institucion
-  await prisma.departamento.createMany({
-    data: [
+  await upsertMany(
+    prisma.departamento,
+    [
       {
         nombre: "oac",
         descripcion: "sin descripcion",
+        codigo: "inst-0000-dept-0000",
         id_usuario: 1,
         id_institucion: 1,
       },
       {
         nombre: "despacho",
         descripcion: "sin descripcion",
+        codigo: "inst-0000-dept-0001",
         id_usuario: 1,
         id_institucion: 1,
       },
       {
         nombre: "informatica",
         descripcion: "sin descripcion",
+        codigo: "inst-0000-dept-0002",
         id_usuario: 1,
         id_institucion: 1,
       },
       {
         nombre: "determinacion y responsabilidad",
         descripcion: "sin descripcion",
+        codigo: "inst-0000-dept-0003",
         id_usuario: 1,
         id_institucion: 1,
       },
       {
         nombre: "direccion general",
         descripcion: "sin descripcion",
+        codigo: "inst-0000-dept-0004",
         id_usuario: 1,
         id_institucion: 1,
       },
       {
         nombre: "administracion y presupuesto",
         descripcion: "sin descripcion",
+        codigo: "inst-0000-dept-0005",
         id_usuario: 1,
         id_institucion: 1,
       },
       {
         nombre: "talento humano",
         descripcion: "sin descripcion",
+        codigo: "inst-0000-dept-0006",
         id_usuario: 1,
         id_institucion: 1,
       },
       {
         nombre: "control posterior",
         descripcion: "sin descripcion",
+        codigo: "inst-0000-dept-0007",
         id_usuario: 1,
         id_institucion: 1,
       },
       {
         nombre: "auditoria interna",
         descripcion: "sin descripcion",
+        codigo: "inst-0000-dept-0008",
         id_usuario: 1,
         id_institucion: 1,
       },
       {
         nombre: "potestad e investigacion",
         descripcion: "sin descripcion",
+        codigo: "inst-0000-dept-0009",
         id_usuario: 1,
         id_institucion: 1,
       },
       {
         nombre: "archivos",
         descripcion: "sin descripcion",
+        codigo: "inst-0000-dept-0010",
         id_usuario: 1,
         id_institucion: 1,
       },
     ],
-  });
+    "codigo",
+  );
 
   // Crear modulos inicial para todas las instituciones
-  await prisma.modulo.createMany({
-    data: [
+  await upsertMany(
+    prisma.modulo,
+    [
       { nombre: "modulo i", id_usuario: 1 },
       { nombre: "modulo ii", id_usuario: 1 },
       { nombre: "modulo iii", id_usuario: 1 },
@@ -578,11 +610,13 @@ async function main() {
       { nombre: "modulo viii", id_usuario: 1 },
       { nombre: "modulo ix", id_usuario: 1 },
     ],
-  });
+    "nombre",
+  );
 
   // Crear cargos inicial para todas las instituciones
-  await prisma.cargo.createMany({
-    data: [
+  await upsertMany(
+    prisma.cargo,
+    [
       {
         nombre: "unidad ejecutiva",
         id_usuario: 1,
@@ -600,17 +634,16 @@ async function main() {
         descripcion: "encargado de controlar los recursos publicos",
       },
     ],
-  });
+    "nombre",
+  );
 
   // Crear una formacion inicial para todas las instituciones con 3 modulos
-  await prisma.formacion.create({
-    data: {
-      nombre: "participación ciudadana y contraloria social",
-      descripcion: "primera formacion enviada por la cgr caracas",
-      id_usuario: 1,
-      modulos: {
-        connect: [{ id: 1 }, { id: 2 }, { id: 3 }],
-      },
+  await upsertBy(prisma.formacion, "nombre", {
+    nombre: "participación ciudadana y contraloria social",
+    descripcion: "primera formacion enviada por la cgr caracas",
+    id_usuario: 1,
+    modulos: {
+      connect: [{ id: 1 }, { id: 2 }, { id: 3 }],
     },
   });
 

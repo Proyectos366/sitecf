@@ -38,6 +38,7 @@ model usuario {
   clave        String
   borrado      Boolean  @default(false)
   validado     Boolean  @default(false)
+  descripcion  String?  @default("sin descripcion")
   id_rol       Int // Clave foránea hacia role
   id_usuario   Int?
   id_nomina    Int?

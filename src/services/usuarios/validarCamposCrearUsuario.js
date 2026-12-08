@@ -28,9 +28,7 @@ export default function validarCamposCrearUsuario(datos) {
       telefono,
       genero,
       f_n,
-      f_ingreso,
       profesion,
-      resolucion,
       correo,
       claveUno,
       claveDos,
@@ -62,17 +60,9 @@ export default function validarCamposCrearUsuario(datos) {
       f_n,
       "fecha de nacimiento",
     );
-    const validarFechaI = ValidarCampos.validarCampoFechaIsoFlexible(
-      f_ingreso,
-      "fecha de ingreso",
-    );
     const validarProfesion = ValidarCampos.validarCampoTexto(
       profesion,
       "profesion",
-    );
-    const validarResolucion = ValidarCampos.validarCampoTexto(
-      resolucion,
-      "resolucion",
     );
     const validarCorreo = ValidarCampos.validarCampoCorreo(correo);
 
@@ -94,9 +84,7 @@ export default function validarCamposCrearUsuario(datos) {
     if (validarTelefono.status === "error") return validarTelefono;
     if (validarGenero.status === "error") return validarGenero;
     if (validarFechaN.status === "error") return validarFechaN;
-    if (validarFechaI.status === "error") return validarFechaI;
     if (validarProfesion.status === "error") return validarProfesion;
-    if (validarResolucion.status === "error") return validarResolucion;
     if (validarCorreo.status === "error") return validarCorreo;
     if (validarClave.status === "error") return validarClave;
     if (validarIdRol.status === "error") return validarIdRol;
@@ -114,9 +102,7 @@ export default function validarCamposCrearUsuario(datos) {
       telefono: validarTelefono.telefono,
       genero: validarGenero.genero,
       f_n: validarFechaN.fecha,
-      f_ingreso: validarFechaI.fecha,
       profesion: validarProfesion.texto,
-      resolucion: validarResolucion.texto,
       correo: validarCorreo.correo,
       claveUno: validarClave.claveUno,
       claveDos: validarClave.claveDos,
@@ -125,7 +111,7 @@ export default function validarCamposCrearUsuario(datos) {
     });
   } catch (error) {
     // 4. Manejo de errores inesperados
-    console.log(`Error interno, campos registro usuario: ` + error);
+    console.log(`Error interno, campos registro usuario:`, error);
 
     // Retorna una respuesta del error inesperado
     return retornarRespuestaFunciones(
