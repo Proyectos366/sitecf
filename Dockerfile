@@ -5,8 +5,8 @@ WORKDIR /app
 RUN apk add --no-cache libc6-compat openssl \
     && addgroup --system --gid 1001 nextjs \
     && adduser --system --uid 1001 --ingroup nextjs nextjs \
-    && mkdir -p /data \
-    && chown nextjs:nextjs /data
+    && mkdir -p /data /app/storage \
+    && chown nextjs:nextjs /data /app/storage
 
 FROM base AS dependencies
 
@@ -16,13 +16,15 @@ RUN npm install
 FROM dependencies AS migrator
 
 COPY prisma ./prisma
+COPY scripts/prisma-seed.mjs ./scripts/prisma-seed.mjs
 COPY prisma.config.mjs ./prisma.config.mjs
 COPY database.config.mjs ./database.config.mjs
 
 ENV NODE_ENV=production
+RUN mkdir -p /app/src && chown nextjs:nextjs /app/src
 USER nextjs
 
-CMD ["npm", "run", "db:push", "--", "--accept-data-loss"]
+CMD ["sh", "-c", "npm run db:push -- --accept-data-loss && npm run prisma:seed:sqlite"]
 
 FROM dependencies AS builder
 

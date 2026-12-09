@@ -6,7 +6,8 @@ npm run dev
 // Correr el servidor con Docker normalmente
 docker compose up
 
-// Correr el servidor con Docker, si se hacen cambios en la estructura
+// Correr el servidor con Docker; crea la estructura y carga los datos iniciales
+// La base de datos y los archivos subidos persisten en volúmenes de Docker
 docker compose up --build
 
 // Crear una migracion:

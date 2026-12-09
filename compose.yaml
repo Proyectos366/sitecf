@@ -9,6 +9,7 @@ services:
       DATABASE_URL: file:/data/app.db
     volumes:
       - sqlite-data:/data
+      - storage-data:/app/storage
     restart: "no"
 
   app:
@@ -48,3 +49,4 @@ services:
 
 volumes:
   sqlite-data:
+  storage-data:
