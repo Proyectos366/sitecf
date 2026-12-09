@@ -70,8 +70,8 @@ export default async function validarMostrarArchivoId(request) {
     // 1. Definir directorio base absoluto sin enlaces simbólicos
     let BASE_DIR = path.resolve(process.cwd(), "storage", "instituciones");
 
-    if (fs.existsSync(BASE_DIR)) {
-      BASE_DIR = fs.realpathSync(BASE_DIR);
+    if (fs.existsSync(/*turbopackIgnore: true*/ BASE_DIR)) {
+      BASE_DIR = fs.realpathSync(/*turbopackIgnore: true*/ BASE_DIR);
     }
 
     // 2. Normalizar ruta limpiando barras iniciales para evitar concatenación defectuosa o mutilación de caracteres
@@ -84,8 +84,8 @@ export default async function validarMostrarArchivoId(request) {
     let fullPath = path.resolve(BASE_DIR, parteRelativa);
 
     // 4. Si el archivo existe físicamente, obtener su ruta real resuelta
-    if (fs.existsSync(fullPath)) {
-      fullPath = fs.realpathSync(fullPath);
+    if (fs.existsSync(/*turbopackIgnore: true*/ fullPath)) {
+      fullPath = fs.realpathSync(/*turbopackIgnore: true*/ fullPath);
     }
 
     // 5. Control de seguridad contra Path Traversal
@@ -101,7 +101,10 @@ export default async function validarMostrarArchivoId(request) {
     }
 
     // 6. Verificar existencia física antes de llamar statSync (previene error 500 ENOENT)
-    if (!fs.existsSync(fullPath) || !fs.statSync(fullPath).isFile()) {
+    if (
+      !fs.existsSync(/*turbopackIgnore: true*/ fullPath) ||
+      !fs.statSync(/*turbopackIgnore: true*/ fullPath).isFile()
+    ) {
       return retornarRespuestaFunciones(
         "error",
         "El archivo físico no existe en el servidor",
@@ -113,7 +116,9 @@ export default async function validarMostrarArchivoId(request) {
     }
 
     // 7. Leer y desencriptar
-    const bufferEncriptado = fs.readFileSync(fullPath);
+    const bufferEncriptado = fs.readFileSync(
+      /*turbopackIgnore: true*/ fullPath,
+    );
     const bufferDesencriptado = CifrarDescifrarArchivo.desencriptarArchivo(
       bufferEncriptado,
       claveSecreta,

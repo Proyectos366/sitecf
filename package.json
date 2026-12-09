@@ -7,7 +7,7 @@
     "dev": "node scripts/run-dev.mjs sqlite",
     "dev:neon": "node scripts/run-dev.mjs postgresql",
     "build": "node scripts/build.mjs",
-    "start": "next start",
+    "start": "next start --port 3120",
     "lint": "eslint .",
     "prisma:generate": "prisma generate",
     "prisma:seed": "npm run prisma:seed:sqlite",

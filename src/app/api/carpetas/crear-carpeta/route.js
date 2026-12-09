@@ -83,7 +83,10 @@ export async function POST(request) {
 
       // 5.2. Intentar crear la carpeta física
       try {
-        const storagePath = path.join(process.cwd(), `${validaciones.path}`);
+        const storagePath = path.join(
+          /*turbopackIgnore: true*/ process.cwd(),
+          `${validaciones.path}`,
+        );
 
         await crearRutasCarpetas.crearCarpeta(storagePath, validaciones.alias);
       } catch (error) {

@@ -106,7 +106,7 @@ export default async function validarCrearArchivo(request) {
         carpeta: {
           select: {
             nombre: true,
-            estantes: {
+            estante: {
               select: {
                 nombre: true,
               },
@@ -137,7 +137,7 @@ export default async function validarCrearArchivo(request) {
         alias: true,
         id_estante: true,
         path: true,
-        estantes: { select: { codigo: true, nombre: true, alias: true } },
+        estante: { select: { codigo: true, nombre: true, alias: true } },
       },
     });
 
@@ -258,8 +258,8 @@ export default async function validarCrearArchivo(request) {
       ultimaModificacion: ultimaModificacion,
       nombreInstitucion: validaciones.nombreInstitucion,
       nombreDepartamento: validaciones.nombreDepartamento,
-      nombreEstante: datosCarpeta.estantes.nombre,
-      aliasEstante: datosCarpeta.estantes.alias,
+      nombreEstante: datosCarpeta.estante.nombre,
+      aliasEstante: datosCarpeta.estante.alias,
       nombreCarpeta: datosCarpeta.nombre,
       aliasCarpeta: datosCarpeta.alias,
       rutaTemporal: rutaTemporal,

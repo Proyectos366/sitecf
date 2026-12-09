@@ -51,7 +51,7 @@ export async function POST(request) {
     const nuevoArchivo = await prisma.$transaction(async (tx) => {
       // 4.1. Definir ruta definitiva del archivo
       const rutaDefinitiva = path.join(
-        process.cwd(),
+        /*turbopackIgnore: true*/ process.cwd(),
         validaciones.path,
         validaciones.nombreSistema,
       );

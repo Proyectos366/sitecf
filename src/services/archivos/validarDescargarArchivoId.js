@@ -85,8 +85,8 @@ export default async function validarDescargarArchivoId(request) {
     // 6. Definir directorio base absoluto sin enlaces simbólicos
     let BASE_DIR = path.resolve(process.cwd(), "storage", "instituciones");
 
-    if (fs.existsSync(BASE_DIR)) {
-      BASE_DIR = fs.realpathSync(BASE_DIR);
+    if (fs.existsSync(/*turbopackIgnore: true*/ BASE_DIR)) {
+      BASE_DIR = fs.realpathSync(/*turbopackIgnore: true*/ BASE_DIR);
     }
 
     // 7. Normalizar ruta limpiando barras iniciales para evitar concatenación defectuosa o mutilación de caracteres
@@ -99,8 +99,8 @@ export default async function validarDescargarArchivoId(request) {
     let fullPath = path.resolve(BASE_DIR, parteRelativa);
 
     // 9. Si el archivo existe físicamente, obtener su ruta real resuelta
-    if (fs.existsSync(fullPath)) {
-      fullPath = fs.realpathSync(fullPath);
+    if (fs.existsSync(/*turbopackIgnore: true*/ fullPath)) {
+      fullPath = fs.realpathSync(/*turbopackIgnore: true*/ fullPath);
     }
 
     // 10. Control estricto de seguridad contra vulnerabilidades de Path Traversal
@@ -116,7 +116,10 @@ export default async function validarDescargarArchivoId(request) {
     }
 
     // 11. Verificar existencia física antes de llamar statSync (previene excepciones 500 ENOENT)
-    if (!fs.existsSync(fullPath) || !fs.statSync(fullPath).isFile()) {
+    if (
+      !fs.existsSync(/*turbopackIgnore: true*/ fullPath) ||
+      !fs.statSync(/*turbopackIgnore: true*/ fullPath).isFile()
+    ) {
       return retornarRespuestaFunciones(
         "error",
         "El archivo físico no existe en el servidor",
@@ -128,7 +131,9 @@ export default async function validarDescargarArchivoId(request) {
     }
 
     // 12. Leer el archivo binario del almacenamiento local y aplicar proceso de desencriptación
-    const bufferEncriptado = fs.readFileSync(fullPath);
+    const bufferEncriptado = fs.readFileSync(
+      /*turbopackIgnore: true*/ fullPath,
+    );
     const bufferDesencriptado = CifrarDescifrarArchivo.desencriptarArchivo(
       bufferEncriptado,
       claveSecreta,

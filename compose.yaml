@@ -10,6 +10,7 @@ services:
     volumes:
       - sqlite-data:/data
       - storage-data:/app/storage
+      - storage-data:/app/storage
     restart: "no"
 
   app:
