@@ -54,7 +54,7 @@ export async function PATCH(request) {
       // 4.1. Actualiza la nomina en la base de datos
       prisma.nomina.update({
         where: { id: validaciones.id_nomina },
-        data: dataUpdate,
+        data: validaciones.dataUpdate,
       }),
 
       prisma.nomina.findFirst({
@@ -73,6 +73,7 @@ export async function PATCH(request) {
           fuente: true,
           observaciones: true,
           activa: true,
+          borrado: true,
           createdAt: true,
           updatedAt: true,
         },

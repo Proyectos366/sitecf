@@ -75,6 +75,14 @@ export default function MenuLateralUsuario({ abrirPanel, cambiarRuta, vista }) {
                     id_rol={usuarioActivo.id_rol}
                     cambiarRuta={cambiarRuta}
                     vista={vista}
+                    vistaActual={"nominas"}
+                    nombre={"Nominas"}
+                  />
+
+                  <EnlacesBarraLateral
+                    id_rol={usuarioActivo.id_rol}
+                    cambiarRuta={cambiarRuta}
+                    vista={vista}
                     vistaActual={"paises"}
                     nombre={"Paises"}
                   />
@@ -190,6 +198,14 @@ export default function MenuLateralUsuario({ abrirPanel, cambiarRuta, vista }) {
                     vista={vista}
                     vistaActual={"usuarios"}
                     nombre={"Usuarios"}
+                  />
+
+                  <EnlacesBarraLateral
+                    id_rol={usuarioActivo.id_rol}
+                    cambiarRuta={cambiarRuta}
+                    vista={vista}
+                    vistaActual={"nominas"}
+                    nombre={"Nominas"}
                   />
 
                   <EnlacesBarraLateral

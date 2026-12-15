@@ -62,6 +62,21 @@ export async function PATCH(request) {
         where: {
           id: validaciones.id_nomina,
         },
+        select: {
+          id: true,
+          nombre: true,
+          codigo: true,
+          descripcion: true,
+          tipo: true,
+          frecuencia: true,
+          partida: true,
+          fuente: true,
+          observaciones: true,
+          activa: true,
+          borrado: true,
+          createdAt: true,
+          updatedAt: true,
+        },
       }),
     ]);
 

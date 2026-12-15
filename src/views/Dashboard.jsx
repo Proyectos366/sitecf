@@ -44,6 +44,7 @@ import NovedadesView from "@/components/dashboard/novedades/NovedadesView";
 import EstantesView from "@/components/dashboard/estantes/EstantesView";
 import CarpetasView from "@/components/dashboard/carpetas/CarpetasView";
 import ArchivosView from "@/components/dashboard/archivos/ArchivosView";
+import NominasView from "@/components/dashboard/nominas/NominasView";
 
 export default function Dashboard() {
   const { screenSize } = useUser();
@@ -119,6 +120,7 @@ export default function Dashboard() {
         "estantes",
         "carpetas",
         "archivos",
+        "nominas",
       ],
       2: [
         "parroquias",
@@ -138,6 +140,7 @@ export default function Dashboard() {
         "estantes",
         "carpetas",
         "archivos",
+        "nominas",
       ],
       3: [
         "comunas",
@@ -286,6 +289,8 @@ export default function Dashboard() {
               {vista === "archivos" && (
                 <ArchivosView cambiarRuta={cambiarRuta} vista={vista} />
               )}
+
+              {vista === "nominas" && <NominasView />}
             </Main>
 
             <Footer />

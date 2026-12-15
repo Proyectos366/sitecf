@@ -76,7 +76,8 @@ export default function DashboardInicio() {
       subRuta === "novedades" ||
       subRuta === "estantes" ||
       subRuta === "carpetas" ||
-      subRuta === "archivos"
+      subRuta === "archivos" ||
+      subRuta === "nominas"
     ) {
       setVista(subRuta);
     } else {
@@ -122,6 +123,7 @@ export default function DashboardInicio() {
         "estantes",
         "carpetas",
         "archivos",
+        "nominas",
       ],
       2: [
         "parroquias",
@@ -141,6 +143,7 @@ export default function DashboardInicio() {
         "estantes",
         "carpetas",
         "archivos",
+        "nominas",
       ],
       3: [
         "comunas",

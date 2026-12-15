@@ -76,18 +76,19 @@ export default async function validarEditarNomina(datos) {
     const dataUpdate =
       nominaUsada >= 1
         ? {
-            descripcion: validaciones.descripcion,
-            observaciones: validaciones.observaciones,
+            descripcion: validandoCampos.descripcion,
+            observaciones: validandoCampos.observaciones,
           }
         : {
-            nombre: validaciones.nombre,
-            codigo: validaciones.codigo,
-            descripcion: validaciones.descripcion,
-            tipo: validaciones.tipo,
-            frecuencia: validaciones.frecuencia,
-            partida: validaciones.partida,
-            fuente: validaciones.fuente,
-            observaciones: validaciones.observaciones,
+            nombre: validandoCampos.nombre,
+            codigo: validandoCampos.codigo,
+            descripcion: validandoCampos.descripcion,
+            tipo: validandoCampos.tipo,
+            frecuencia: validandoCampos.frecuencia,
+            partida: validandoCampos.partida,
+            fuente: validandoCampos.fuente,
+            observaciones: validandoCampos.observaciones,
+            id_usuario: validaciones.id_usuario,
           };
 
     // 8. Si todas las validaciones son correctas, se consolidan y retornan los datos.

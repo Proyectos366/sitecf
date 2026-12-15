@@ -51,22 +51,45 @@ export async function POST(request) {
     }
 
     // 4. Crea una nueva nomina en la base de datos utilizando Prisma
-    const nuevaNomina = await prisma.nomina.create({
-      data: {
-        nombre: validaciones.nombre,
-        codigo: validaciones.codigo,
-        descripcion: validaciones.descripcion,
-        tipo: validaciones.tipo,
-        frecuencia: validaciones.frecuencia,
-        partida: validaciones.partida,
-        fuente: validaciones.fuente,
-        observaciones: validaciones.observaciones,
-        id_usuario: validaciones.id_usuario,
-      },
-    });
+    const [nominaCreada, nominaNueva] = await prisma.$transaction([
+      prisma.nomina.create({
+        data: {
+          nombre: validaciones.nombre,
+          codigo: validaciones.codigo,
+          descripcion: validaciones.descripcion,
+          tipo: validaciones.tipo,
+          frecuencia: validaciones.frecuencia,
+          partida: validaciones.partida,
+          fuente: validaciones.fuente,
+          observaciones: validaciones.observaciones,
+          id_usuario: validaciones.id_usuario,
+        },
+      }),
+
+      prisma.nomina.findFirst({
+        where: {
+          id: validaciones.id_nomina,
+        },
+        select: {
+          id: true,
+          nombre: true,
+          codigo: true,
+          descripcion: true,
+          tipo: true,
+          frecuencia: true,
+          partida: true,
+          fuente: true,
+          observaciones: true,
+          activa: true,
+          borrado: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+      }),
+    ]);
 
     // 5. Condición de error al crear la nomina en la base de datos
-    if (!nuevaNomina) {
+    if (!nominaCreada) {
       // Registra un evento de error en la bitácora
       await registrarEventoSeguro(request, {
         tabla: "nomina",
@@ -75,7 +98,7 @@ export async function POST(request) {
         id_usuario: validaciones.id_usuario,
         descripcion: "No se pudo crear la nomina",
         datosAntes: null,
-        datosDespues: nuevaNomina,
+        datosDespues: nominaCreada,
       });
 
       // Retorna una respuesta de error con un código de estado 400
@@ -87,18 +110,18 @@ export async function POST(request) {
     await registrarEventoSeguro(request, {
       tabla: "nomina",
       accion: "CREAR_NOMINA",
-      id_objeto: nuevaNomina.id,
+      id_objeto: nominaCreada.id,
       id_usuario: validaciones.id_usuario,
       descripcion: "Nomina creada con exito",
       datosAntes: null,
-      datosDespues: nuevaNomina,
+      datosDespues: nominaCreada,
     });
 
     // Retorna una respuesta de éxito con un código de estado 201 (Created)
     return generarRespuesta(
       "ok",
       "Nomina creada con exito",
-      { nominas: nuevaNomina },
+      { nominas: nominaNueva },
       201,
     );
   } catch (error) {

@@ -38,6 +38,21 @@ export async function GET() {
       where: {
         borrado: false,
       },
+      select: {
+        id: true,
+        nombre: true,
+        codigo: true,
+        descripcion: true,
+        tipo: true,
+        frecuencia: true,
+        partida: true,
+        fuente: true,
+        observaciones: true,
+        activa: true,
+        borrado: true,
+        createdAt: true,
+        updatedAt: true,
+      },
     });
 
     // 4. Condición de error si no se obtuvieron registros
