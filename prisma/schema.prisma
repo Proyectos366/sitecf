@@ -700,6 +700,7 @@ model nomina {
   fuente        String?  @default("Ordinario")
   activa        Boolean  @default(true)
   observaciones String?
+  asignada      Boolean  @default(false) // Indica si la nómina ha sido asignada a algún usuario
   borrado       Boolean  @default(false)
   id_usuario    Int
   updatedAt     DateTime @default(now())

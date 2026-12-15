@@ -27,7 +27,7 @@ export default async function validarRestaurarCargo(estado, idCargo) {
     if (validaciones.status === "error") {
       return retornarRespuestaFunciones(
         validaciones.status,
-        validaciones.message
+        validaciones.message,
       );
     }
 
@@ -35,7 +35,7 @@ export default async function validarRestaurarCargo(estado, idCargo) {
     if (validaciones.id_rol !== 1) {
       return retornarRespuestaFunciones(
         "error",
-        "Error, usuario no tiene permisos..."
+        "Error, usuario no tiene permisos",
       );
     }
 
@@ -43,7 +43,7 @@ export default async function validarRestaurarCargo(estado, idCargo) {
     if (estado !== true && estado !== false) {
       return retornarRespuestaFunciones(
         "error",
-        "Error, opcion de eliminar invalida..."
+        "Error, opcion de restaurar invalida",
       );
     }
 
@@ -54,7 +54,7 @@ export default async function validarRestaurarCargo(estado, idCargo) {
     if (validarIdCargo.status === "error") {
       return retornarRespuestaFunciones(
         validarIdCargo.status,
-        validarIdCargo.message
+        validarIdCargo.message,
       );
     }
 
@@ -71,7 +71,7 @@ export default async function validarRestaurarCargo(estado, idCargo) {
     // Retorna una respuesta del error inesperado
     return retornarRespuestaFunciones(
       "error",
-      "Error interno validar restaurar cargo"
+      "Error interno validar restaurar cargo",
     );
   }
 }
