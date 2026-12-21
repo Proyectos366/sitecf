@@ -93,6 +93,8 @@ model usuario {
   asistencias              asistencia[]            @relation(name: "CreadorAsistencia")
   entidades                entidad[]               @relation(name: "CreadorEntidad")
   proyecto                 proyecto[]              @relation(name: "CreadorProyecto")
+  cargasFamiliares         cargaFamiliar[]         @relation(name: "CargaFamiliarTitular")
+  cargasFamiliaresCreadas  cargaFamiliar[]         @relation(name: "CreadorCargaFamiliar")
 
   @@index([id_rol])
   @@index([id_usuario])
@@ -227,17 +229,19 @@ model institucion {
   createdAt    DateTime @default(now())
 
   // Relaciones
-  creador  usuario   @relation(name: "CreadorInstitucion", fields: [id_usuario], references: [id])
-  miembros usuario[] @relation("MiembrosInstitucion")
-
-  pais          pais           @relation(fields: [id_pais], references: [id])
-  estado        estado         @relation(fields: [id_estado], references: [id])
-  municipio     municipio      @relation(fields: [id_municipio], references: [id])
-  parroquia     parroquia      @relation(fields: [id_parroquia], references: [id])
-  departamentos departamento[]
-  estante       estante[]
-  formaciones   formacion[]    @relation(name: "FormacionInstitucion")
-  novedad       novedad[]
+  creador           usuario          @relation(name: "CreadorInstitucion", fields: [id_usuario], references: [id])
+  miembros          usuario[]        @relation("MiembrosInstitucion")
+  nominas           nomina[]         @relation(name: "NominaInstitucion")
+  cargasFamiliares  cargaFamiliar[]  @relation(name: "CargaFamiliarInstitucion")
+  periodosLaborales periodoLaboral[] @relation("PeriodoLaboralInstitucion")
+  formaciones       formacion[]      @relation(name: "FormacionInstitucion")
+  pais              pais             @relation(fields: [id_pais], references: [id])
+  estado            estado           @relation(fields: [id_estado], references: [id])
+  municipio         municipio        @relation(fields: [id_municipio], references: [id])
+  parroquia         parroquia        @relation(fields: [id_parroquia], references: [id])
+  departamentos     departamento[]
+  estante           estante[]
+  novedad           novedad[]
 
   @@index([id_parroquia])
   @@index([id_municipio])
@@ -690,24 +694,26 @@ model asistencia {
 }
 
 model nomina {
-  id            Int      @id @default(autoincrement())
-  nombre        String   @unique
-  codigo        String   @unique
-  descripcion   String?  @default("sin descripcion")
-  tipo          String?  @default("Ordinaria")
-  frecuencia    String?  @default("Quincenal")
-  partida       String?
-  fuente        String?  @default("Ordinario")
-  activa        Boolean  @default(true)
-  observaciones String?
-  asignada      Boolean  @default(false) // Indica si la nómina ha sido asignada a algún usuario
-  borrado       Boolean  @default(false)
-  id_usuario    Int
-  updatedAt     DateTime @default(now())
-  createdAt     DateTime @default(now())
+  id             Int      @id @default(autoincrement())
+  nombre         String
+  codigo         String
+  descripcion    String?  @default("sin descripcion")
+  tipo           String?  @default("ordinaria")
+  frecuencia     String?  @default("quincenal")
+  activa         Boolean  @default(true)
+  borrado        Boolean  @default(false)
+  id_usuario     Int
+  id_institucion Int?
+  updatedAt      DateTime @default(now()) @updatedAt
+  createdAt      DateTime @default(now())
 
-  creador  usuario   @relation(name: "CreadorNomina", fields: [id_usuario], references: [id])
-  usuarios usuario[] @relation(name: "NominaUsuario")
+  creador       usuario      @relation(name: "CreadorNomina", fields: [id_usuario], references: [id])
+  instituciones institucion? @relation(name: "NominaInstitucion", fields: [id_institucion], references: [id])
+  usuarios      usuario[]    @relation(name: "NominaUsuario")
+
+  @@unique([nombre, id_institucion])
+  @@unique([codigo, id_institucion])
+  @@index([id_institucion])
 }
 
 model sueldo {
@@ -748,23 +754,62 @@ model periodoLaboral {
   id                 Int       @id @default(autoincrement())
   fecha_inicio       DateTime
   fecha_fin          DateTime?
-  tipo               String
+  tipo               String // Ej: "FIJO", "CONTRATADO", "ENCARGADURIA", "COMISION_SERVICIO"
   motivo_fin         String?
   computa_antiguedad Boolean   @default(true)
   observacion        String?
   funcion            String?
   resolucion         String
+  tipo_personal      String // "FUNCIONARIO", "OBRERO", "DIRECCION"
+  grupo_grado        String // Ej: "BI", "PIII", "01", "DIRECTOR_LINEA"
+  subcategoria       String? // Ej: "CALIFICADO", "SUPERVISOR" (para obreros)
+  nivel_academico    String    @default("bachiller") // "BACHILLER", "TSU", "PROFESIONAL", "ESPECIALISTA", "MAESTRIA", "DOCTOR"
   id_usuario         Int // dueño del periodo
   id_creador         Int // admin que lo registró
   id_cargo           Int?
+  id_institucion     Int?
   createdAt          DateTime  @default(now())
-  updatedAt          DateTime  @default(now())
+  updatedAt          DateTime  @default(now()) @updatedAt
 
-  usuario usuario @relation("PeriodosLaboralesUsuario", fields: [id_usuario], references: [id])
-  creador usuario @relation("CreadorPeriodosLaborales", fields: [id_creador], references: [id])
-  cargos  cargo?  @relation(fields: [id_cargo], references: [id])
+  usuario     usuario      @relation("PeriodosLaboralesUsuario", fields: [id_usuario], references: [id])
+  creador     usuario      @relation("CreadorPeriodosLaborales", fields: [id_creador], references: [id])
+  cargos      cargo?       @relation(fields: [id_cargo], references: [id])
+  institucion institucion? @relation("PeriodoLaboralInstitucion", fields: [id_institucion], references: [id])
 
   @@index([id_usuario, fecha_inicio])
+  @@index([id_institucion])
+}
+
+model cargaFamiliar {
+  id             Int      @id @default(autoincrement())
+  nombre         String
+  nombre_dos     String?
+  apellido       String
+  apellido_dos   String?
+  cedula         Int?
+  folio          String?
+  genero         Boolean  @default(true)
+  f_n            DateTime
+  telefono       String?
+  correo         String?
+  token          String   @unique
+  parentesco     String // Ej: "HIJO", "HIJA", "CONYUGE", "MADRE", "PADRE"
+  estudiante     Boolean  @default(false)
+  discapacidad   Boolean  @default(false)
+  activo         Boolean  @default(true)
+  borrado        Boolean  @default(false)
+  id_usuario     Int // Empleado titular
+  id_creador     Int // Usuario que registra
+  id_institucion Int?
+  updatedAt      DateTime @default(now()) @updatedAt
+  createdAt      DateTime @default(now())
+
+  creador     usuario      @relation(name: "CreadorCargaFamiliar", fields: [id_creador], references: [id])
+  titular     usuario      @relation(name: "CargaFamiliarTitular", fields: [id_usuario], references: [id])
+  institucion institucion? @relation(name: "CargaFamiliarInstitucion", fields: [id_institucion], references: [id])
+
+  @@index([id_usuario])
+  @@index([id_institucion])
 }
 
 model eventos {
