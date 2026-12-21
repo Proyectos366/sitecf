@@ -499,41 +499,6 @@ CREATE TABLE "asistencia" (
 );
 
 -- CreateTable
-CREATE TABLE "nomina" (
-    "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
-    "nombre" TEXT NOT NULL,
-    "codigo" TEXT NOT NULL,
-    "descripcion" TEXT DEFAULT 'sin descripcion',
-    "tipo" TEXT DEFAULT 'Ordinaria',
-    "frecuencia" TEXT DEFAULT 'Quincenal',
-    "partida" TEXT,
-    "fuente" TEXT DEFAULT 'Ordinario',
-    "activa" BOOLEAN NOT NULL DEFAULT true,
-    "observaciones" TEXT,
-    "borrado" BOOLEAN NOT NULL DEFAULT false,
-    "id_usuario" INTEGER NOT NULL,
-    "updatedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT "nomina_id_usuario_fkey" FOREIGN KEY ("id_usuario") REFERENCES "usuario" ("id") ON DELETE RESTRICT ON UPDATE CASCADE
-);
-
--- CreateTable
-CREATE TABLE "sueldo" (
-    "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
-    "monto" DECIMAL NOT NULL,
-    "concepto" TEXT DEFAULT 'Sueldo base quincenal',
-    "periodo" TEXT,
-    "fecha_inicio" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "fecha_fin" DATETIME,
-    "borrado" BOOLEAN NOT NULL DEFAULT false,
-    "id_usuario" INTEGER NOT NULL,
-    "updatedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT "sueldo_id_usuario_fkey" FOREIGN KEY ("id_usuario") REFERENCES "usuario" ("id") ON DELETE RESTRICT ON UPDATE CASCADE,
-    CONSTRAINT "sueldo_id_usuario_fkey" FOREIGN KEY ("id_usuario") REFERENCES "usuario" ("id") ON DELETE RESTRICT ON UPDATE CASCADE
-);
-
--- CreateTable
 CREATE TABLE "cuentaBancaria" (
     "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
     "banco" TEXT NOT NULL,
@@ -549,6 +514,24 @@ CREATE TABLE "cuentaBancaria" (
 );
 
 -- CreateTable
+CREATE TABLE "nomina" (
+    "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    "nombre" TEXT NOT NULL,
+    "codigo" TEXT NOT NULL,
+    "descripcion" TEXT DEFAULT 'sin descripcion',
+    "tipo" TEXT DEFAULT 'ordinaria',
+    "frecuencia" TEXT DEFAULT 'quincenal',
+    "activa" BOOLEAN NOT NULL DEFAULT true,
+    "borrado" BOOLEAN NOT NULL DEFAULT false,
+    "id_usuario" INTEGER NOT NULL,
+    "id_institucion" INTEGER,
+    "updatedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "nomina_id_usuario_fkey" FOREIGN KEY ("id_usuario") REFERENCES "usuario" ("id") ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT "nomina_id_institucion_fkey" FOREIGN KEY ("id_institucion") REFERENCES "institucion" ("id") ON DELETE SET NULL ON UPDATE CASCADE
+);
+
+-- CreateTable
 CREATE TABLE "periodoLaboral" (
     "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
     "fecha_inicio" DATETIME NOT NULL,
@@ -559,14 +542,135 @@ CREATE TABLE "periodoLaboral" (
     "observacion" TEXT,
     "funcion" TEXT,
     "resolucion" TEXT NOT NULL,
+    "tipo_personal" TEXT NOT NULL,
+    "grupo_grado" TEXT NOT NULL,
+    "subcategoria" TEXT,
+    "nivel_academico" TEXT NOT NULL DEFAULT 'bachiller',
     "id_usuario" INTEGER NOT NULL,
     "id_creador" INTEGER NOT NULL,
     "id_cargo" INTEGER,
+    "id_institucion" INTEGER,
     "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT "periodoLaboral_id_usuario_fkey" FOREIGN KEY ("id_usuario") REFERENCES "usuario" ("id") ON DELETE RESTRICT ON UPDATE CASCADE,
     CONSTRAINT "periodoLaboral_id_creador_fkey" FOREIGN KEY ("id_creador") REFERENCES "usuario" ("id") ON DELETE RESTRICT ON UPDATE CASCADE,
-    CONSTRAINT "periodoLaboral_id_cargo_fkey" FOREIGN KEY ("id_cargo") REFERENCES "cargo" ("id") ON DELETE SET NULL ON UPDATE CASCADE
+    CONSTRAINT "periodoLaboral_id_cargo_fkey" FOREIGN KEY ("id_cargo") REFERENCES "cargo" ("id") ON DELETE SET NULL ON UPDATE CASCADE,
+    CONSTRAINT "periodoLaboral_id_institucion_fkey" FOREIGN KEY ("id_institucion") REFERENCES "institucion" ("id") ON DELETE SET NULL ON UPDATE CASCADE
+);
+
+-- CreateTable
+CREATE TABLE "tabulador" (
+    "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    "nombre_gaceta" TEXT,
+    "tipo_personal" TEXT NOT NULL,
+    "grupo_grado" TEXT NOT NULL,
+    "subcategoria" TEXT,
+    "sueldo_base" DECIMAL NOT NULL,
+    "fecha_inicio" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "fecha_fin" DATETIME,
+    "activo" BOOLEAN NOT NULL DEFAULT true,
+    "borrado" BOOLEAN NOT NULL DEFAULT false,
+    "id_creador" INTEGER NOT NULL,
+    "id_institucion" INTEGER,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "tabulador_id_creador_fkey" FOREIGN KEY ("id_creador") REFERENCES "usuario" ("id") ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT "tabulador_id_institucion_fkey" FOREIGN KEY ("id_institucion") REFERENCES "institucion" ("id") ON DELETE SET NULL ON UPDATE CASCADE
+);
+
+-- CreateTable
+CREATE TABLE "configuracionPrima" (
+    "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    "tipo" TEXT NOT NULL,
+    "nombre" TEXT NOT NULL,
+    "criterio" TEXT,
+    "rango_min" INTEGER,
+    "rango_max" INTEGER,
+    "tipo_valor" TEXT NOT NULL,
+    "valor" DECIMAL NOT NULL,
+    "moneda" TEXT NOT NULL DEFAULT 'BS',
+    "fecha_inicio" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "fecha_fin" DATETIME,
+    "activo" BOOLEAN NOT NULL DEFAULT true,
+    "borrado" BOOLEAN NOT NULL DEFAULT false,
+    "id_creador" INTEGER NOT NULL,
+    "id_institucion" INTEGER,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "configuracionPrima_id_creador_fkey" FOREIGN KEY ("id_creador") REFERENCES "usuario" ("id") ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT "configuracionPrima_id_institucion_fkey" FOREIGN KEY ("id_institucion") REFERENCES "institucion" ("id") ON DELETE SET NULL ON UPDATE CASCADE
+);
+
+-- CreateTable
+CREATE TABLE "reciboNomina" (
+    "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    "periodo" TEXT NOT NULL,
+    "fecha_inicio" DATETIME NOT NULL,
+    "fecha_fin" DATETIME NOT NULL,
+    "fecha_pago" DATETIME,
+    "estado" TEXT NOT NULL DEFAULT 'borrador',
+    "cargo_nombre" TEXT,
+    "tipo_personal" TEXT NOT NULL,
+    "grupo_grado" TEXT NOT NULL,
+    "nivel_academico" TEXT NOT NULL,
+    "year_antiguedad" INTEGER NOT NULL DEFAULT 0,
+    "cantidad_hijos" INTEGER NOT NULL DEFAULT 0,
+    "tasa_bcv" DECIMAL,
+    "sueldo_base" DECIMAL NOT NULL,
+    "prima_profesionalizacion" DECIMAL NOT NULL DEFAULT 0,
+    "prima_antiguedad" DECIMAL NOT NULL DEFAULT 0,
+    "prima_hijos" DECIMAL NOT NULL DEFAULT 0,
+    "cestaticket" DECIMAL NOT NULL DEFAULT 0,
+    "otras_asignaciones" DECIMAL NOT NULL DEFAULT 0,
+    "deduccion_ivss" DECIMAL NOT NULL DEFAULT 0,
+    "deduccion_faov" DECIMAL NOT NULL DEFAULT 0,
+    "deduccion_rpe" DECIMAL NOT NULL DEFAULT 0,
+    "otras_deducciones" DECIMAL NOT NULL DEFAULT 0,
+    "total_asignaciones" DECIMAL NOT NULL,
+    "total_deducciones" DECIMAL NOT NULL,
+    "neto_pagar" DECIMAL NOT NULL,
+    "observaciones" TEXT,
+    "detalle_extra" TEXT,
+    "borrado" BOOLEAN NOT NULL DEFAULT false,
+    "id_usuario" INTEGER NOT NULL,
+    "id_creador" INTEGER NOT NULL,
+    "id_nomina" INTEGER NOT NULL,
+    "id_institucion" INTEGER,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "reciboNomina_id_creador_fkey" FOREIGN KEY ("id_creador") REFERENCES "usuario" ("id") ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT "reciboNomina_id_usuario_fkey" FOREIGN KEY ("id_usuario") REFERENCES "usuario" ("id") ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT "reciboNomina_id_nomina_fkey" FOREIGN KEY ("id_nomina") REFERENCES "nomina" ("id") ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT "reciboNomina_id_institucion_fkey" FOREIGN KEY ("id_institucion") REFERENCES "institucion" ("id") ON DELETE SET NULL ON UPDATE CASCADE
+);
+
+-- CreateTable
+CREATE TABLE "cargaFamiliar" (
+    "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    "nombre" TEXT NOT NULL,
+    "nombre_dos" TEXT,
+    "apellido" TEXT NOT NULL,
+    "apellido_dos" TEXT,
+    "cedula" INTEGER,
+    "folio" TEXT,
+    "genero" BOOLEAN NOT NULL DEFAULT true,
+    "f_n" DATETIME NOT NULL,
+    "telefono" TEXT,
+    "correo" TEXT,
+    "token" TEXT NOT NULL,
+    "parentesco" TEXT NOT NULL,
+    "estudiante" BOOLEAN NOT NULL DEFAULT false,
+    "discapacidad" BOOLEAN NOT NULL DEFAULT false,
+    "activo" BOOLEAN NOT NULL DEFAULT true,
+    "borrado" BOOLEAN NOT NULL DEFAULT false,
+    "id_usuario" INTEGER NOT NULL,
+    "id_creador" INTEGER NOT NULL,
+    "id_institucion" INTEGER,
+    "updatedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "cargaFamiliar_id_creador_fkey" FOREIGN KEY ("id_creador") REFERENCES "usuario" ("id") ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT "cargaFamiliar_id_usuario_fkey" FOREIGN KEY ("id_usuario") REFERENCES "usuario" ("id") ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT "cargaFamiliar_id_institucion_fkey" FOREIGN KEY ("id_institucion") REFERENCES "institucion" ("id") ON DELETE SET NULL ON UPDATE CASCADE
 );
 
 -- CreateTable
@@ -937,16 +1041,58 @@ CREATE INDEX "asistencia_id_curso_id_vocero_idx" ON "asistencia"("id_curso", "id
 CREATE INDEX "asistencia_id_modulo_idx" ON "asistencia"("id_modulo");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "nomina_nombre_key" ON "nomina"("nombre");
-
--- CreateIndex
-CREATE UNIQUE INDEX "nomina_codigo_key" ON "nomina"("codigo");
-
--- CreateIndex
 CREATE UNIQUE INDEX "cuentaBancaria_id_usuario_numero_key" ON "cuentaBancaria"("id_usuario", "numero");
 
 -- CreateIndex
+CREATE INDEX "nomina_id_institucion_idx" ON "nomina"("id_institucion");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "nomina_nombre_id_institucion_key" ON "nomina"("nombre", "id_institucion");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "nomina_codigo_id_institucion_key" ON "nomina"("codigo", "id_institucion");
+
+-- CreateIndex
 CREATE INDEX "periodoLaboral_id_usuario_fecha_inicio_idx" ON "periodoLaboral"("id_usuario", "fecha_inicio");
+
+-- CreateIndex
+CREATE INDEX "periodoLaboral_id_institucion_idx" ON "periodoLaboral"("id_institucion");
+
+-- CreateIndex
+CREATE INDEX "tabulador_tipo_personal_grupo_grado_subcategoria_activo_idx" ON "tabulador"("tipo_personal", "grupo_grado", "subcategoria", "activo");
+
+-- CreateIndex
+CREATE INDEX "tabulador_id_institucion_idx" ON "tabulador"("id_institucion");
+
+-- CreateIndex
+CREATE INDEX "configuracionPrima_tipo_activo_idx" ON "configuracionPrima"("tipo", "activo");
+
+-- CreateIndex
+CREATE INDEX "configuracionPrima_id_institucion_idx" ON "configuracionPrima"("id_institucion");
+
+-- CreateIndex
+CREATE INDEX "reciboNomina_id_nomina_periodo_idx" ON "reciboNomina"("id_nomina", "periodo");
+
+-- CreateIndex
+CREATE INDEX "reciboNomina_id_institucion_idx" ON "reciboNomina"("id_institucion");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "reciboNomina_id_usuario_id_nomina_periodo_key" ON "reciboNomina"("id_usuario", "id_nomina", "periodo");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "cargaFamiliar_cedula_key" ON "cargaFamiliar"("cedula");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "cargaFamiliar_folio_key" ON "cargaFamiliar"("folio");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "cargaFamiliar_token_key" ON "cargaFamiliar"("token");
+
+-- CreateIndex
+CREATE INDEX "cargaFamiliar_id_usuario_idx" ON "cargaFamiliar"("id_usuario");
+
+-- CreateIndex
+CREATE INDEX "cargaFamiliar_id_institucion_idx" ON "cargaFamiliar"("id_institucion");
 
 -- CreateIndex
 CREATE INDEX "eventos_tabla_id_objeto_idx" ON "eventos"("tabla", "id_objeto");

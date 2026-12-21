@@ -74,8 +74,6 @@ model usuario {
   CreadorParroquias        parroquia[]             @relation(name: "CreadorParroquias")
   nomina                   nomina?                 @relation(name: "NominaUsuario", fields: [id_nomina], references: [id])
   nominasCreadas           nomina[]                @relation(name: "CreadorNomina")
-  sueldos                  sueldo[]                @relation(name: "SueldoUsuario")
-  sueldosCreados           sueldo[]                @relation(name: "CreadorSueldo")
   cuentas                  cuentaBancaria[]        @relation(name: "CuentaBancariaUsuario")
   cuentasCreadas           cuentaBancaria[]        @relation(name: "CreadorCuentaBancaria")
   periodosLaborales        periodoLaboral[]        @relation(name: "PeriodosLaboralesUsuario")
@@ -95,6 +93,10 @@ model usuario {
   proyecto                 proyecto[]              @relation(name: "CreadorProyecto")
   cargasFamiliares         cargaFamiliar[]         @relation(name: "CargaFamiliarTitular")
   cargasFamiliaresCreadas  cargaFamiliar[]         @relation(name: "CreadorCargaFamiliar")
+  tabuladoresCreados       tabulador[]             @relation("CreadorTabulador")
+  configPrimasCreadas      configuracionPrima[]    @relation("CreadorConfigPrima")
+  recibosNomina            reciboNomina[]          @relation("ReciboNominaEmpleado")
+  recibosNominaCreados     reciboNomina[]          @relation("CreadorReciboNomina")
 
   @@index([id_rol])
   @@index([id_usuario])
@@ -229,16 +231,19 @@ model institucion {
   createdAt    DateTime @default(now())
 
   // Relaciones
-  creador           usuario          @relation(name: "CreadorInstitucion", fields: [id_usuario], references: [id])
-  miembros          usuario[]        @relation("MiembrosInstitucion")
-  nominas           nomina[]         @relation(name: "NominaInstitucion")
-  cargasFamiliares  cargaFamiliar[]  @relation(name: "CargaFamiliarInstitucion")
-  periodosLaborales periodoLaboral[] @relation("PeriodoLaboralInstitucion")
-  formaciones       formacion[]      @relation(name: "FormacionInstitucion")
-  pais              pais             @relation(fields: [id_pais], references: [id])
-  estado            estado           @relation(fields: [id_estado], references: [id])
-  municipio         municipio        @relation(fields: [id_municipio], references: [id])
-  parroquia         parroquia        @relation(fields: [id_parroquia], references: [id])
+  creador           usuario              @relation(name: "CreadorInstitucion", fields: [id_usuario], references: [id])
+  miembros          usuario[]            @relation("MiembrosInstitucion")
+  nominas           nomina[]             @relation(name: "NominaInstitucion")
+  tabuladores       tabulador[]          @relation("TabuladorInstitucion")
+  configPrimas      configuracionPrima[] @relation("ConfigPrimaInstitucion")
+  recibosNomina     reciboNomina[]       @relation("ReciboNominaInstitucion")
+  cargasFamiliares  cargaFamiliar[]      @relation(name: "CargaFamiliarInstitucion")
+  periodosLaborales periodoLaboral[]     @relation("PeriodoLaboralInstitucion")
+  formaciones       formacion[]          @relation(name: "FormacionInstitucion")
+  pais              pais                 @relation(fields: [id_pais], references: [id])
+  estado            estado               @relation(fields: [id_estado], references: [id])
+  municipio         municipio            @relation(fields: [id_municipio], references: [id])
+  parroquia         parroquia            @relation(fields: [id_parroquia], references: [id])
   departamentos     departamento[]
   estante           estante[]
   novedad           novedad[]
@@ -693,45 +698,6 @@ model asistencia {
   @@index([id_modulo])
 }
 
-model nomina {
-  id             Int      @id @default(autoincrement())
-  nombre         String
-  codigo         String
-  descripcion    String?  @default("sin descripcion")
-  tipo           String?  @default("ordinaria")
-  frecuencia     String?  @default("quincenal")
-  activa         Boolean  @default(true)
-  borrado        Boolean  @default(false)
-  id_usuario     Int
-  id_institucion Int?
-  updatedAt      DateTime @default(now()) @updatedAt
-  createdAt      DateTime @default(now())
-
-  creador       usuario      @relation(name: "CreadorNomina", fields: [id_usuario], references: [id])
-  instituciones institucion? @relation(name: "NominaInstitucion", fields: [id_institucion], references: [id])
-  usuarios      usuario[]    @relation(name: "NominaUsuario")
-
-  @@unique([nombre, id_institucion])
-  @@unique([codigo, id_institucion])
-  @@index([id_institucion])
-}
-
-model sueldo {
-  id           Int       @id @default(autoincrement())
-  monto        Decimal // Monto exacto (ej: 201.56, 203.15, 65.0)
-  concepto     String?   @default("Sueldo base quincenal")
-  periodo      String?
-  fecha_inicio DateTime  @default(now())
-  fecha_fin    DateTime?
-  borrado      Boolean   @default(false)
-  id_usuario   Int
-  updatedAt    DateTime  @default(now())
-  createdAt    DateTime  @default(now())
-
-  creador usuario  @relation(name: "CreadorSueldo", fields: [id_usuario], references: [id])
-  usuario usuario? @relation(name: "SueldoUsuario", fields: [id_usuario], references: [id])
-}
-
 model cuentaBancaria {
   id          Int      @id @default(autoincrement())
   banco       String
@@ -750,20 +716,44 @@ model cuentaBancaria {
   @@unique([id_usuario, numero])
 }
 
+model nomina {
+  id             Int      @id @default(autoincrement())
+  nombre         String
+  codigo         String
+  descripcion    String?  @default("sin descripcion")
+  tipo           String?  @default("ordinaria")
+  frecuencia     String?  @default("quincenal")
+  activa         Boolean  @default(true)
+  borrado        Boolean  @default(false)
+  id_usuario     Int
+  id_institucion Int?
+  updatedAt      DateTime @default(now()) @updatedAt
+  createdAt      DateTime @default(now())
+
+  usuarios      usuario[]      @relation(name: "NominaUsuario")
+  creador       usuario        @relation(name: "CreadorNomina", fields: [id_usuario], references: [id])
+  instituciones institucion?   @relation(name: "NominaInstitucion", fields: [id_institucion], references: [id])
+  recibos       reciboNomina[] @relation("NominaRecibos")
+
+  @@unique([nombre, id_institucion])
+  @@unique([codigo, id_institucion])
+  @@index([id_institucion])
+}
+
 model periodoLaboral {
   id                 Int       @id @default(autoincrement())
   fecha_inicio       DateTime
   fecha_fin          DateTime?
-  tipo               String // Ej: "FIJO", "CONTRATADO", "ENCARGADURIA", "COMISION_SERVICIO"
+  tipo               String // Ej: "fijo", "contratado", "encargaduria", "comision_servicio"
   motivo_fin         String?
   computa_antiguedad Boolean   @default(true)
   observacion        String?
   funcion            String?
   resolucion         String
-  tipo_personal      String // "FUNCIONARIO", "OBRERO", "DIRECCION"
-  grupo_grado        String // Ej: "BI", "PIII", "01", "DIRECTOR_LINEA"
-  subcategoria       String? // Ej: "CALIFICADO", "SUPERVISOR" (para obreros)
-  nivel_academico    String    @default("bachiller") // "BACHILLER", "TSU", "PROFESIONAL", "ESPECIALISTA", "MAESTRIA", "DOCTOR"
+  tipo_personal      String // "funcionario", "obrero", "direccion"
+  grupo_grado        String // Ej: "bi", "piii", "01", "director_linea"
+  subcategoria       String? // Ej: "calificado", "supervisor" (para obreros)
+  nivel_academico    String    @default("bachiller") // "bachiller", "tsu", "profesional", "especialista", "maestria", "doctor"
   id_usuario         Int // dueño del periodo
   id_creador         Int // admin que lo registró
   id_cargo           Int?
@@ -780,14 +770,110 @@ model periodoLaboral {
   @@index([id_institucion])
 }
 
+model tabulador {
+  id             Int       @id @default(autoincrement())
+  nombre_gaceta  String? // Ej: "Gaceta Oficial 42.345" o "Ajuste Q1 2026"
+  tipo_personal  String // "FUNCIONARIO", "OBRERO", "DIRECCION"
+  grupo_grado    String // "BI".."PIII", "01".."10", "MAXIMA_AUTORIDAD"..
+  subcategoria   String? // Nivel "I".."VII" (Funcionarios) o "CALIFICADO"/"SUPERVISOR" (Obreros)
+  sueldo_base    Decimal // Monto del sueldo base según tabulador
+  fecha_inicio   DateTime  @default(now())
+  fecha_fin      DateTime? // Null = vigente actualmente
+  activo         Boolean   @default(true)
+  borrado        Boolean   @default(false)
+  id_creador     Int
+  id_institucion Int?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @default(now()) @updatedAt
+
+  creador     usuario      @relation("CreadorTabulador", fields: [id_creador], references: [id])
+  institucion institucion? @relation("TabuladorInstitucion", fields: [id_institucion], references: [id])
+
+  @@index([tipo_personal, grupo_grado, subcategoria, activo])
+  @@index([id_institucion])
+}
+
+model configuracionPrima {
+  id             Int       @id @default(autoincrement())
+  tipo           String // "PROFESIONALIZACION", "ANTIGUEDAD", "HIJOS", "CESTATICKET"
+  nombre         String // Ej: "Prima Profesionalización - Maestría", "Antigüedad 5 años", "Cestaticket"
+  criterio       String? // Para PROFESIONALIZACION: "TSU", "PROFESIONAL", "ESPECIALISTA", "MAESTRIA", "DOCTOR"
+  rango_min      Int? // Para ANTIGUEDAD: años mínimos (ej: 1, 2, ..., 23)
+  rango_max      Int? // Para ANTIGUEDAD: años máximos (ej: 1, 2, ..., 99)
+  tipo_valor     String // "PORCENTAJE" (se aplica sobre sueldo base) o "MONTO_FIJO"
+  valor          Decimal // Ej: 25.00 (para 25%) o 12.50 / 40.00 (para monto fijo)
+  moneda         String    @default("BS") // "BS" o "USD" (útil para Cestaticket referenciado a 40$)
+  fecha_inicio   DateTime  @default(now())
+  fecha_fin      DateTime? // Null = vigente actualmente
+  activo         Boolean   @default(true)
+  borrado        Boolean   @default(false)
+  id_creador     Int
+  id_institucion Int?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @default(now()) @updatedAt
+
+  creador     usuario      @relation("CreadorConfigPrima", fields: [id_creador], references: [id])
+  institucion institucion? @relation("ConfigPrimaInstitucion", fields: [id_institucion], references: [id])
+
+  @@index([tipo, activo])
+  @@index([id_institucion])
+}
+
+model reciboNomina {
+  id                       Int       @id @default(autoincrement())
+  periodo                  String // Ej: "2026-12-Q1"
+  fecha_inicio             DateTime
+  fecha_fin                DateTime
+  fecha_pago               DateTime?
+  estado                   String    @default("borrador") // "BORRADOR", "APROBADO", "PAGADO", "ANULADO"
+  cargo_nombre             String?
+  tipo_personal            String // "FUNCIONARIO", "OBRERO", "DIRECCION"
+  grupo_grado              String // Ej: "PIII", "02"
+  nivel_academico          String // Ej: "PROFESIONAL"
+  year_antiguedad          Int       @default(0)
+  cantidad_hijos           Int       @default(0)
+  tasa_bcv                 Decimal? // Por si se convierte Cestaticket de USD a Bs
+  sueldo_base              Decimal
+  prima_profesionalizacion Decimal   @default(0)
+  prima_antiguedad         Decimal   @default(0)
+  prima_hijos              Decimal   @default(0)
+  cestaticket              Decimal   @default(0)
+  otras_asignaciones       Decimal   @default(0)
+  deduccion_ivss           Decimal   @default(0)
+  deduccion_faov           Decimal   @default(0)
+  deduccion_rpe            Decimal   @default(0)
+  otras_deducciones        Decimal   @default(0)
+  total_asignaciones       Decimal
+  total_deducciones        Decimal
+  neto_pagar               Decimal
+  observaciones            String?
+  detalle_extra            String? // Opcional: JSON stringificado con desglose adicional
+  borrado                  Boolean   @default(false)
+  id_usuario               Int // Empleado que cobra
+  id_creador               Int // Analista que generó la nómina
+  id_nomina                Int // Nómina a la que pertenece (Ordinaria, Obreros, etc.)
+  id_institucion           Int?
+  createdAt                DateTime  @default(now())
+  updatedAt                DateTime  @default(now()) @updatedAt
+
+  creador     usuario      @relation("CreadorReciboNomina", fields: [id_creador], references: [id])
+  empleado    usuario      @relation("ReciboNominaEmpleado", fields: [id_usuario], references: [id])
+  nomina      nomina       @relation("NominaRecibos", fields: [id_nomina], references: [id])
+  institucion institucion? @relation("ReciboNominaInstitucion", fields: [id_institucion], references: [id])
+
+  @@unique([id_usuario, id_nomina, periodo]) // Evita pagarle dos veces el mismo período en la misma nómina
+  @@index([id_nomina, periodo])
+  @@index([id_institucion])
+}
+
 model cargaFamiliar {
   id             Int      @id @default(autoincrement())
   nombre         String
   nombre_dos     String?
   apellido       String
   apellido_dos   String?
-  cedula         Int?
-  folio          String?
+  cedula         Int?     @unique
+  folio          String?  @unique
   genero         Boolean  @default(true)
   f_n            DateTime
   telefono       String?
