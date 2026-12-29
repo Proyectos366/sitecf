@@ -13,15 +13,14 @@ import validarUsuarioActivo from "@/services/usuarios/validarUsuarioActivo";
 // Servicio para validar el token y obtener el correo
 
 /**
- * Maneja las solicitudes HTTP GET para obtener los datos del usuario activo.
- * Ejecuta una validación personalizada, consulta el perfil del usuario
- * y retorna una respuesta estructurada con sus datos y departamento asociado.
- *
- * @async
- * @function GET
- * @param {Request} request - Solicitud HTTP que contiene el contexto del usuario.
- * @returns {Promise<Response>} Respuesta HTTP con los datos del usuario o mensaje de error.
- */
+ Maneja las solicitudes HTTP GET para obtener los datos del usuario activo.
+ Ejecuta una validación personalizada, consulta el perfil del usuario
+ y retorna una respuesta estructurada con sus datos y departamento asociado.
+ @async
+ @function GET
+ @param {Request} request - Solicitud HTTP que contiene el contexto del usuario.
+ @returns {Promise<Response>} Respuesta HTTP con los datos del usuario o mensaje de error.
+*/
 
 export async function GET(request) {
   try {
@@ -44,7 +43,7 @@ export async function GET(request) {
         validaciones.status,
         validaciones.message,
         {},
-        400
+        400,
       );
     }
 
@@ -60,6 +59,8 @@ export async function GET(request) {
         id_rol: true,
         borrado: true,
         validado: true,
+        profesion: true,
+        profesion_abrev: true,
         createdAt: true,
         MiembrosInstitucion: {
           select: {
@@ -71,6 +72,18 @@ export async function GET(request) {
           select: {
             id: true,
             nombre: true,
+          },
+        },
+        imagenes: {
+          orderBy: {
+            createdAt: "desc",
+          },
+          take: 1,
+          select: {
+            id: true,
+            path: true,
+            id_usuario: true,
+            createdAt: true,
           },
         },
       },
@@ -116,11 +129,11 @@ export async function GET(request) {
             ? datosUsuarioActivo.MiembrosDepartamentos[0]
             : null,
       },
-      200
+      200,
     );
   } catch (error) {
     // 6. Manejo de errores inesperados
-    console.log(`Error interno, usuario activo: ` + error);
+    console.log(`Error interno, usuario activo:`, error);
 
     await registrarEventoSeguro(request, {
       tabla: "usuario",

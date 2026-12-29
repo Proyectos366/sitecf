@@ -45,13 +45,6 @@ export default function ListadoNominas({ nomina, editarNomina }) {
 
       <BloqueInfo indice={1} nombre={"Tipo"} valor={nomina.tipo} />
       <BloqueInfo indice={1} nombre={"Frecuencia"} valor={nomina.frecuencia} />
-      <BloqueInfo indice={1} nombre={"Partida"} valor={nomina.partida} />
-      <BloqueInfo indice={1} nombre={"Fuente"} valor={nomina.fuente} />
-      <BloqueInfo
-        indice={1}
-        nombre={"Observaciones"}
-        valor={nomina.observaciones}
-      />
 
       <Div className="flex items-center justify-between">
         <BloqueInfo

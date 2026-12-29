@@ -25,18 +25,21 @@ const adapter =
 
 const prisma = new PrismaClient({ adapter });
 
-async function upsertBy(model, uniqueField, data) {
+async function upsertBy(model, uniqueSelector, data) {
   return model.upsert({
-    where: { [uniqueField]: data[uniqueField] },
+    where:
+      typeof uniqueSelector === "function"
+        ? uniqueSelector(data)
+        : { [uniqueSelector]: data[uniqueSelector] },
     update: data,
     create: data,
   });
 }
 
-async function upsertMany(model, records, uniqueField) {
+async function upsertMany(model, records, uniqueSelector) {
   const results = [];
   for (const record of records) {
-    results.push(await upsertBy(model, uniqueField, record));
+    results.push(await upsertBy(model, uniqueSelector, record));
   }
   return results;
 }
@@ -83,6 +86,7 @@ async function main() {
         genero: true,
         f_n: new Date("1990-01-01T00:00:00.000Z"),
         profesion: "ingeniero en informatica",
+        profesion_abrev: "ing.",
         correo: "caslerojperazab@gmail.com",
         token: "6w2r5ks4rb1gd4r1",
         validado: true,
@@ -98,6 +102,7 @@ async function main() {
         telefono: "04149599796",
         f_n: new Date("1990-01-02T00:00:00.000Z"),
         profesion: "tecnico informatica",
+        profesion_abrev: "tsu.",
         correo: "jhorjan2013@gmail.com",
         token: "cs9vot27ih0vm4tb",
         validado: true,
@@ -115,7 +120,8 @@ async function main() {
         telefono: "04144887897",
         genero: true,
         f_n: new Date("1991-01-08T00:00:00.000Z"),
-        profesion: "tecnico informatica",
+        profesion: "ingeniero en informatica",
+        profesion_abrev: "ing.",
         correo: "carlosjperazab@gmail.com",
         token: "7x3s6lt5sc2he5s2",
         validado: true,
@@ -124,34 +130,6 @@ async function main() {
       },
     ],
     "token",
-  );
-
-  // Crear nomina inicial
-  await upsertMany(
-    prisma.nomina,
-    [
-      {
-        nombre: "especial",
-        codigo: "nom-001",
-        descripcion: "nomina especial para directivos",
-        tipo: "especial",
-        frecuencia: "mensual",
-        partida: "partida especial",
-        fuente: "fuente especial",
-        id_usuario: 1,
-      },
-      {
-        nombre: "normal",
-        codigo: "nom-002",
-        descripcion: "nomina normal para empleados",
-        tipo: "normal",
-        frecuencia: "quincenal",
-        partida: "partida normal",
-        fuente: "fuente normal",
-        id_usuario: 1,
-      },
-    ],
-    "codigo",
   );
 
   // Crear un pais inicial
@@ -511,6 +489,28 @@ async function main() {
     id_municipio: 16,
     id_parroquia: 5,
   });
+
+  // Crear nomina inicial
+  await upsertMany(
+    prisma.nomina,
+    [
+      {
+        nombre: "especial",
+        codigo: "nom-001",
+        descripcion: "nomina especial para directivos",
+        tipo: "especial",
+        frecuencia: "mensual",
+        id_usuario: 1,
+        id_institucion: 1,
+      },
+    ],
+    (record) => ({
+      codigo_id_institucion: {
+        codigo: record.codigo,
+        id_institucion: record.id_institucion,
+      },
+    }),
+  );
 
   // Crear departamentos inicial para una institucion
   await upsertMany(
