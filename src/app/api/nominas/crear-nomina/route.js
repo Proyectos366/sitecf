@@ -51,42 +51,31 @@ export async function POST(request) {
     }
 
     // 4. Crea una nueva nomina en la base de datos utilizando Prisma
-    const [nominaCreada, nominaNueva] = await prisma.$transaction([
-      prisma.nomina.create({
-        data: {
-          nombre: validaciones.nombre,
-          codigo: validaciones.codigo,
-          descripcion: validaciones.descripcion,
-          tipo: validaciones.tipo,
-          frecuencia: validaciones.frecuencia,
-          partida: validaciones.partida,
-          fuente: validaciones.fuente,
-          observaciones: validaciones.observaciones,
-          id_usuario: validaciones.id_usuario,
-        },
-      }),
-
-      prisma.nomina.findFirst({
-        where: {
-          id: validaciones.id_nomina,
-        },
-        select: {
-          id: true,
-          nombre: true,
-          codigo: true,
-          descripcion: true,
-          tipo: true,
-          frecuencia: true,
-          partida: true,
-          fuente: true,
-          observaciones: true,
-          activa: true,
-          borrado: true,
-          createdAt: true,
-          updatedAt: true,
-        },
-      }),
-    ]);
+    const nominaCreada = await prisma.nomina.create({
+      data: {
+        nombre: validaciones.nombre,
+        codigo: validaciones.codigo,
+        descripcion: validaciones.descripcion,
+        tipo: validaciones.tipo,
+        frecuencia: validaciones.frecuencia,
+        activa: validaciones.activa,
+        id_usuario: validaciones.id_usuario,
+        id_institucion: validaciones.id_institucion,
+      },
+      select: {
+        id: true,
+        nombre: true,
+        codigo: true,
+        descripcion: true,
+        tipo: true,
+        frecuencia: true,
+        activa: true,
+        borrado: true,
+        id_institucion: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
 
     // 5. Condición de error al crear la nomina en la base de datos
     if (!nominaCreada) {
@@ -121,7 +110,7 @@ export async function POST(request) {
     return generarRespuesta(
       "ok",
       "Nomina creada con exito",
-      { nominas: nominaNueva },
+      { nominas: nominaCreada },
       201,
     );
   } catch (error) {

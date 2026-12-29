@@ -5,10 +5,14 @@ import SectionTertiary from "@/components/SectionTertiary";
 import SectionQuaternary from "@/components/SectionQuaternary";
 import ModalNominas from "@/components/dashboard/nominas/components/ModalNominas";
 import ListaSeccionNominas from "@/components/dashboard/nominas/components/ListaSeccionNominas";
+import CalculoNomina from "@/components/dashboard/nominas/components/CalculoNomina";
 import { useNominasLogic } from "@/hooks/nominas/useNominasLogic";
 
 export default function NominasView() {
   const nominasLogic = useNominasLogic();
+  const nominaParaCalculo = nominasLogic.nominasActivasFiltradasOrdenadas.find(
+    (nomina) => nomina.activa,
+  );
 
   return (
     <>
@@ -18,6 +22,11 @@ export default function NominasView() {
         validaciones={nominasLogic.validaciones}
       />
       <SectionMain indice={1}>
+        <CalculoNomina
+          key={nominaParaCalculo?.id || "sin-nomina"}
+          nominaInicial={nominaParaCalculo}
+        />
+
         <SectionTertiary
           nombre={"Nóminas activas"}
           first={nominasLogic.firstActivas}

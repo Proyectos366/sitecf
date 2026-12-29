@@ -26,15 +26,27 @@ export default async function validarConsultarTodasNominas() {
       );
     }
 
-    /**
-     Aqui se tiene que agregar una validacion de manera tal que solo las personas de RR.HH
-     puedan consultar todas las nominas.
-    */
+    if (validaciones.id_rol !== 1 && validaciones.id_rol !== 2) {
+      return retornarRespuestaFunciones(
+        "error",
+        "Error, usuario no tiene permisos",
+        { codigo: 403 },
+      );
+    }
+
+    if (!validaciones.id_institucion) {
+      return retornarRespuestaFunciones(
+        "error",
+        "Error, el usuario no pertenece a una institución",
+        { id_usuario: validaciones.id_usuario },
+      );
+    }
 
     // 3. Si todas las validaciones son correctas, se consolidan y retornan los datos del usuario.
     return retornarRespuestaFunciones("ok", "Validacion correcta", {
       id_usuario: validaciones.id_usuario,
       correo: validaciones.correo,
+      id_institucion: validaciones.id_institucion,
     });
   } catch (error) {
     // 4. Manejo de errores inesperados.

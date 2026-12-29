@@ -10,9 +10,6 @@ import retornarRespuestaFunciones from "@/utils/respuestasValidaciones";
   @param {string} codigo - Código de la nomina.
   @param {string} tipo - Tipo de la nomina.
   @param {string} frecuencia - Frecuencia de la nomina.
-  @param {string} partida - Partida de la nomina.
-  @param {string} fuente - Fuente de la nomina.
-  @param {string} observaciones - Observaciones adicionales de la nomina.
   @param {number} id_nomina - ID de la nomina a editar.
   @returns {Object} Objeto con estado, mensaje y datos validados o error.
 */
@@ -25,9 +22,7 @@ export default function validarCamposEditarNomina(datos) {
       descripcion,
       tipo,
       frecuencia,
-      partida,
-      fuente,
-      observaciones,
+      activa,
       id_nomina,
     } = datos;
 
@@ -43,12 +38,12 @@ export default function validarCamposEditarNomina(datos) {
       frecuencia,
       "frecuencia",
     );
-    const validarPartida = ValidarCampos.validarCampoTexto(partida, "partida");
-    const validarFuente = ValidarCampos.validarCampoTexto(fuente, "fuente");
-    const validarObservaciones = ValidarCampos.validarCampoTexto(
-      observaciones,
-      "observaciones",
-    );
+    if (typeof activa !== "boolean") {
+      return retornarRespuestaFunciones(
+        "error",
+        "Error, estado operativo inválido",
+      );
+    }
 
     if (validarIdNomina.status === "error") return validarIdNomina;
     if (validarNombre.status === "error") return validarNombre;
@@ -56,9 +51,6 @@ export default function validarCamposEditarNomina(datos) {
     if (validarDescripcion.status === "error") return validarDescripcion;
     if (validarTipo.status === "error") return validarTipo;
     if (validarFrecuencia.status === "error") return validarFrecuencia;
-    if (validarPartida.status === "error") return validarPartida;
-    if (validarFuente.status === "error") return validarFuente;
-    if (validarObservaciones.status === "error") return validarObservaciones;
 
     return retornarRespuestaFunciones("ok", "Campos validados", {
       id_nomina: validarIdNomina.id,
@@ -67,9 +59,7 @@ export default function validarCamposEditarNomina(datos) {
       descripcion: validarDescripcion.texto,
       tipo: validarTipo.texto,
       frecuencia: validarFrecuencia.texto,
-      partida: validarPartida.texto,
-      fuente: validarFuente.texto,
-      observaciones: validarObservaciones.texto,
+      activa,
     });
   } catch (error) {
     console.log(`Error interno campos editar nomina:`, error);

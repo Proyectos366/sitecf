@@ -7,6 +7,7 @@
 import retornarRespuestaFunciones from "@/utils/respuestasValidaciones"; // Utilidad para generar respuestas estandarizadas
 import ValidarCampos from "@/services/ValidarCampos"; // Utilidad para validar campos individuales
 import obtenerDatosUsuarioToken from "@/services/obtenerDatosUsuarioToken"; // Función para obtener los datos del usuario activo a través del token de autenticación
+import prisma from "@/config/prisma";
 
 /**
  Valida la identidad de la nomina, sus permisos y los parámetros requeridos para eliminar
@@ -31,11 +32,19 @@ export default async function validarEliminarNomina(estado, idNomina) {
       );
     }
 
-    // 3. Verificar si el usuario tiene permisos (rol 2 = administrador).
-    if (validaciones.id_rol !== 2) {
+    // 3. Verificar si el usuario tiene permisos.
+    if (validaciones.id_rol !== 1 && validaciones.id_rol !== 2) {
       return retornarRespuestaFunciones(
         "error",
         "Error, usuario no tiene permisos",
+      );
+    }
+
+    if (!validaciones.id_institucion) {
+      return retornarRespuestaFunciones(
+        "error",
+        "Error, el usuario no pertenece a una institución",
+        { id_usuario: validaciones.id_usuario },
       );
     }
 
@@ -58,11 +67,28 @@ export default async function validarEliminarNomina(estado, idNomina) {
       );
     }
 
+    const nominaInstitucion = await prisma.nomina.findFirst({
+      where: {
+        id: validarIdNomina.id,
+        id_institucion: validaciones.id_institucion,
+      },
+      select: { id: true },
+    });
+
+    if (!nominaInstitucion) {
+      return retornarRespuestaFunciones(
+        "error",
+        "Error, la nómina no pertenece a su institución",
+        { id_usuario: validaciones.id_usuario },
+      );
+    }
+
     // 7. Si todas las validaciones son correctas, se consolidan y retornan los datos validados.
     return retornarRespuestaFunciones("ok", "Validacion correcta", {
       id_usuario: validaciones.id_usuario,
       borrado: true,
       id_nomina: validarIdNomina.id,
+      id_institucion: validaciones.id_institucion,
     });
   } catch (error) {
     // 8. Manejo de errores inesperados.

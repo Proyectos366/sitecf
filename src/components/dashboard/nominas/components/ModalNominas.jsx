@@ -13,6 +13,7 @@ import Modal from "@/components/modales/Modal";
 import ModalDatos from "@/components/modales/ModalDatos";
 import ModalDatosContenedor from "@/components/modales/ModalDatosContenedor";
 import ModalPrincipal from "@/components/modales/ModalPrincipal";
+import SwitchToggle from "@/components/SwitchToggle";
 
 import { abrirModal, cerrarModal } from "@/store/features/modal/slicesModal";
 import { crearNomina } from "@/store/features/nominas/thunks/crearNomina";
@@ -50,9 +51,7 @@ export default function ModalNominas({ acciones, datosNomina, validaciones }) {
     setDescripcion,
     setTipo,
     setFrecuencia,
-    setPartida,
-    setFuente,
-    setObservaciones,
+    setActiva,
   } = acciones;
 
   const {
@@ -62,9 +61,7 @@ export default function ModalNominas({ acciones, datosNomina, validaciones }) {
     descripcion,
     tipo,
     frecuencia,
-    partida,
-    fuente,
-    observaciones,
+    activa,
   } = datosNomina;
 
   const camposCrearEditar = {
@@ -73,9 +70,7 @@ export default function ModalNominas({ acciones, datosNomina, validaciones }) {
     descripcion,
     tipo,
     frecuencia,
-    partida,
-    fuente,
-    observaciones,
+    activa,
   };
 
   const notify = (mensaje) => toast(mensaje);
@@ -148,29 +143,13 @@ export default function ModalNominas({ acciones, datosNomina, validaciones }) {
         value={frecuencia}
         setValue={setFrecuencia}
       />
-      <CampoTexto
-        id="partidaNomina"
-        nombre="Partida"
-        value={partida}
-        setValue={setPartida}
-      />
 
-      <CampoTexto
-        id="fuenteNomina"
-        nombre="Fuente"
-        value={fuente}
-        setValue={setFuente}
-      />
-
-      <InputDescripcion
-        htmlFor="observacionesNomina"
-        nombre="Observaciones"
-        value={observaciones}
-        setValue={setObservaciones}
-        row={3}
-        max={500}
-        autoComplete="off"
-      />
+      <LabelInput htmlFor="activaNomina" nombre="Estado operativo">
+        <SwitchToggle
+          checked={activa}
+          onToggle={() => setActiva(!activa)}
+        />
+      </LabelInput>
     </DivScroll>
   );
 
@@ -211,9 +190,7 @@ export default function ModalNominas({ acciones, datosNomina, validaciones }) {
           <ModalDatos titulo="Descripción" descripcion={descripcion} />
           <ModalDatos titulo="Tipo" descripcion={tipo} />
           <ModalDatos titulo="Frecuencia" descripcion={frecuencia} />
-          <ModalDatos titulo="Partida" descripcion={partida} />
-          <ModalDatos titulo="Fuente" descripcion={fuente} />
-          <ModalDatos titulo="Observaciones" descripcion={observaciones} />
+          <ModalDatos titulo="Estado operativo" descripcion={activa ? "Activa" : "Inactiva"} />
         </ModalDatosContenedor>
         <BotonesModal
           aceptar={handleCrearNomina}
@@ -262,9 +239,7 @@ export default function ModalNominas({ acciones, datosNomina, validaciones }) {
           <ModalDatos titulo="Descripción" descripcion={descripcion} />
           <ModalDatos titulo="Tipo" descripcion={tipo} />
           <ModalDatos titulo="Frecuencia" descripcion={frecuencia} />
-          <ModalDatos titulo="Partida" descripcion={partida} />
-          <ModalDatos titulo="Fuente" descripcion={fuente} />
-          <ModalDatos titulo="Observaciones" descripcion={observaciones} />
+          <ModalDatos titulo="Estado operativo" descripcion={activa ? "Activa" : "Inactiva"} />
         </ModalDatosContenedor>
         <BotonesModal
           aceptar={handleEditarNomina}

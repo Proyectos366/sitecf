@@ -36,7 +36,7 @@ export async function GET() {
     // 3. Consulta todas las nominas no borradas en la base de datos
     const todasNominas = await prisma.nomina.findMany({
       where: {
-        borrado: false,
+        id_institucion: validaciones.id_institucion,
       },
       select: {
         id: true,

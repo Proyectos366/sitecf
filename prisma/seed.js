@@ -500,6 +500,7 @@ async function main() {
         descripcion: "nomina especial para directivos",
         tipo: "especial",
         frecuencia: "mensual",
+        activa: true,
         id_usuario: 1,
         id_institucion: 1,
       },

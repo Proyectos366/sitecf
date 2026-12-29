@@ -13,6 +13,9 @@ export default function Input({
   readOnly,
   ref,
   max,
+  maxLength,
+  min,
+  step,
   onKeyDown,
   title,
   onClick,
@@ -42,6 +45,9 @@ export default function Input({
       readOnly={readOnly}
       ref={ref}
       max={max}
+      maxLength={maxLength}
+      min={min}
+      step={step}
       onKeyDown={onKeyDown}
       title={readOnly ? "Este campo es de solo lectura" : title}
       onClick={onClick}

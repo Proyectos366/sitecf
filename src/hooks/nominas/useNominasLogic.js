@@ -13,9 +13,6 @@ const camposBusqueda = [
   "descripcion",
   "tipo",
   "frecuencia",
-  "partida",
-  "fuente",
-  "observaciones",
 ];
 
 export function useNominasLogic() {
@@ -31,9 +28,7 @@ export function useNominasLogic() {
   const [descripcionNomina, setDescripcionNomina] = useState("");
   const [tipoNomina, setTipoNomina] = useState("");
   const [frecuenciaNomina, setFrecuenciaNomina] = useState("");
-  const [partidaNomina, setPartidaNomina] = useState("");
-  const [fuenteNomina, setFuenteNomina] = useState("");
-  const [observacionesNomina, setObservacionesNomina] = useState("");
+  const [activaNomina, setActivaNomina] = useState(true);
   const [idNomina, setIdNomina] = useState("");
 
   const [expanded, setExpanded] = useState("");
@@ -110,9 +105,7 @@ export function useNominasLogic() {
     setDescripcionNomina("");
     setTipoNomina("");
     setFrecuenciaNomina("");
-    setPartidaNomina("");
-    setFuenteNomina("");
-    setObservacionesNomina("");
+    setActivaNomina(true);
   };
 
   const abrirCrearNomina = () => {
@@ -145,9 +138,7 @@ export function useNominasLogic() {
     setDescripcionNomina(nomina.descripcion || "");
     setTipoNomina(nomina.tipo || "");
     setFrecuenciaNomina(nomina.frecuencia || "");
-    setPartidaNomina(nomina.partida || "");
-    setFuenteNomina(nomina.fuente || "");
-    setObservacionesNomina(nomina.observaciones || "");
+    setActivaNomina(nomina.activa ?? true);
     dispatch(abrirModal("editar"));
   };
 
@@ -158,9 +149,7 @@ export function useNominasLogic() {
     setDescripcion: setDescripcionNomina,
     setTipo: setTipoNomina,
     setFrecuencia: setFrecuenciaNomina,
-    setPartida: setPartidaNomina,
-    setFuente: setFuenteNomina,
-    setObservaciones: setObservacionesNomina,
+    setActiva: setActivaNomina,
   };
 
   const datosNomina = {
@@ -170,9 +159,7 @@ export function useNominasLogic() {
     descripcion: descripcionNomina,
     tipo: tipoNomina,
     frecuencia: frecuenciaNomina,
-    partida: partidaNomina,
-    fuente: fuenteNomina,
-    observaciones: observacionesNomina,
+    activa: activaNomina,
   };
 
   const validaciones = {

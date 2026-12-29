@@ -31,6 +31,14 @@ export default async function validarEditarNomina(datos) {
       );
     }
 
+    if (validaciones.id_rol !== 1 && validaciones.id_rol !== 2) {
+      return retornarRespuestaFunciones(
+        "error",
+        "Error, usuario no tiene permisos",
+        { codigo: 403 },
+      );
+    }
+
     // 3. Validar los campos de entrada utilizando la funcion validarCamposEditarNomina.
     const validandoCampos = validarCamposEditarNomina(datos);
 
@@ -45,10 +53,34 @@ export default async function validarEditarNomina(datos) {
       );
     }
 
+    if (!validaciones.id_institucion) {
+      return retornarRespuestaFunciones(
+        "error",
+        "Error, el usuario no pertenece a una institución",
+        { id_usuario: validaciones.id_usuario },
+      );
+    }
+
+    const nominaInstitucion = await prisma.nomina.findFirst({
+      where: {
+        id: validandoCampos.id_nomina,
+        id_institucion: validaciones.id_institucion,
+      },
+    });
+
+    if (!nominaInstitucion) {
+      return retornarRespuestaFunciones(
+        "error",
+        "Error, la nómina no pertenece a su institución",
+        { id_usuario: validaciones.id_usuario },
+      );
+    }
+
     // 5. Verificar si ya existe otra nomina con el mismo nombre.
     const existente = await prisma.nomina.findFirst({
       where: {
         nombre: validandoCampos.nombre,
+        id_institucion: validaciones.id_institucion,
         id: {
           not: validandoCampos.id_nomina, // excluye la nomina que estás editando
         },
@@ -60,6 +92,23 @@ export default async function validarEditarNomina(datos) {
       return retornarRespuestaFunciones(
         "error",
         "Error, el nomina ya existe",
+        { id_usuario: validaciones.id_usuario },
+        400,
+      );
+    }
+
+    const codigoExistente = await prisma.nomina.findFirst({
+      where: {
+        codigo: validandoCampos.codigo,
+        id_institucion: validaciones.id_institucion,
+        id: { not: validandoCampos.id_nomina },
+      },
+    });
+
+    if (codigoExistente) {
+      return retornarRespuestaFunciones(
+        "error",
+        "Error, el código de la nómina ya existe",
         { id_usuario: validaciones.id_usuario },
         400,
       );
@@ -77,7 +126,7 @@ export default async function validarEditarNomina(datos) {
       nominaUsada >= 1
         ? {
             descripcion: validandoCampos.descripcion,
-            observaciones: validandoCampos.observaciones,
+            activa: validandoCampos.activa,
           }
         : {
             nombre: validandoCampos.nombre,
@@ -85,9 +134,7 @@ export default async function validarEditarNomina(datos) {
             descripcion: validandoCampos.descripcion,
             tipo: validandoCampos.tipo,
             frecuencia: validandoCampos.frecuencia,
-            partida: validandoCampos.partida,
-            fuente: validandoCampos.fuente,
-            observaciones: validandoCampos.observaciones,
+            activa: validandoCampos.activa,
             id_usuario: validaciones.id_usuario,
           };
 
